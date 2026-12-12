@@ -379,7 +379,10 @@ export function App() {
                   <MapPin size={14} />
                   The Cottages, Little Minster · OX29 0RS
                 </span>
-                <span className="hero-meta-item">· {daysUntilTrip}</span>
+                <span className="hero-meta-item">
+                  <CalendarDays size={14} />
+                  {daysUntilTrip}
+                </span>
               </div>
             </div>
 

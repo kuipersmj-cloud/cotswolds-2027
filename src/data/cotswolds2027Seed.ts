@@ -18,7 +18,7 @@ export function createInitialTripState(): TripState {
       wifiNetwork: '',
       wifiPassword: '',
       checkIn: 'Sat, Mar 6, 2027 (Afternoon)',
-      checkOut: 'Fri, Mar 19, 2027',
+      checkOut: 'Sat, Mar 20, 2027 (Morning)',
       hostName: '',
       hostPhone: '',
       parkingNotes: 'Private cottage parking in Little Minster / School Hill.',

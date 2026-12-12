@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Car,
@@ -94,6 +94,11 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
     () => days.find((d) => d.dayNumber === selectedDayNumber) || days[0],
     [days, selectedDayNumber]
   );
+
+  useEffect(() => {
+    const el = document.getElementById(`mobile-day-${activeDay.dayNumber}`);
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [activeDay.dayNumber]);
 
   const dayMeta = formatDayHeading(activeDay.date);
   const dayRouteUrl = useMemo(
