@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import {
-  AlertTriangle,
+  Calendar,
   Car,
+  Clock,
   Copy,
   Edit3,
   ExternalLink,
@@ -14,6 +15,7 @@ import {
   Phone,
   Plane,
   Plus,
+  Recycle,
   ShieldCheck,
   Trash2,
   Utensils,
@@ -635,18 +637,24 @@ export const QuickReferenceView: React.FC<QuickReferenceViewProps> = ({
         </div>
       </section>
 
-      {/* 4. LOCAL SANCTUARY & FESTIVAL CHEAT SHEET */}
-      <section className="card card-padded vault-card-full" aria-labelledby="field-ref-heading">
+      {/* 4. LOCAL EVENING PUBS (MINSTER LOVELL) */}
+      <section className="card card-padded vault-card-full" aria-labelledby="local-pubs-heading">
         <div className="section-head" style={{ marginBottom: 12 }}>
           <div className="section-title-row">
-            <AlertTriangle size={19} color="var(--honey)" />
-            <h2 id="field-ref-heading" style={{ fontSize: '1.2rem' }}>
-              Local Evening Sanctuary & Field Notes
-            </h2>
+            <Utensils size={19} color="var(--forest)" />
+            <div>
+              <h2 id="local-pubs-heading" style={{ fontSize: '1.22rem' }}>
+                Local Evening Pubs · Minster Lovell
+              </h2>
+              <div style={{ fontSize: '0.83rem', color: 'var(--ink-muted)' }}>
+                Relaxed nearby options for easy village drinks & suppers
+              </div>
+            </div>
           </div>
         </div>
 
         <div className="field-grid two-col">
+          {/* The Old Swan & Minster Mill */}
           <div
             style={{
               padding: 15,
@@ -655,19 +663,30 @@ export const QuickReferenceView: React.FC<QuickReferenceViewProps> = ({
               border: '1px solid var(--border-stone)',
               display: 'flex',
               flexDirection: 'column',
-              gap: 8,
+              justifyContent: 'space-between',
+              gap: 10,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, color: 'var(--forest)' }}>
-              <Utensils size={16} />
-              The Old Swan & Minster Mill (Walking Distance)
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                <div style={{ fontWeight: 700, color: 'var(--forest)', fontSize: '0.98rem' }}>
+                  The Old Swan & Minster Mill
+                </div>
+                <span className="badge badge-forest">Walking Distance</span>
+              </div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                Old Minster, Minster Lovell, Witney OX29 0RN
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--ink-secondary)' }}>
+                Historic village inn right along the River Windrush — ideal for relaxed local
+                evening drinks or light suppers without getting in the car.
+              </p>
             </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--ink-secondary)' }}>
-              Reserved for relaxed local evening drinks or light suppers without getting in the car.
-            </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <a
-                href={googleMapsDirectionsUrl('The Old Swan, Old Minster, Minster Lovell, Witney, United Kingdom')}
+                href={googleMapsDirectionsUrl(
+                  'The Old Swan, Old Minster, Minster Lovell, Witney, United Kingdom'
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-maps btn-sm"
@@ -691,39 +710,240 @@ export const QuickReferenceView: React.FC<QuickReferenceViewProps> = ({
             </div>
           </div>
 
+          {/* The White Hart */}
           <div
             style={{
               padding: 15,
               borderRadius: 12,
-              background: 'var(--honey-soft)',
-              border: '1px solid var(--honey-border)',
+              background: 'var(--surface-muted)',
+              border: '1px solid var(--border-stone)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: 10,
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                <div style={{ fontWeight: 700, color: 'var(--forest)', fontSize: '0.98rem' }}>
+                  The White Hart
+                </div>
+                <span className="badge badge-honey">Closed Mon–Tue</span>
+              </div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                Burford Rd, Minster Lovell, Witney OX29 0RA, United Kingdom
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--ink-secondary)' }}>
+                Well-loved Minster Lovell village gastropub on Burford Road. Open Wed–Sun from
+                12:00 PM (Food: Wed–Fri 12–2:30 &amp; 5:30–8:30, Sat 12–8:30, Sun 12–4).
+              </p>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <a
+                href={googleMapsDirectionsUrl(
+                  'The White Hart, Burford Rd, Minster Lovell, Witney OX29 0RA, United Kingdom'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-maps btn-sm"
+              >
+                <Navigation size={13} />
+                <span>Maps</span>
+              </a>
+              <a href="tel:+441993778629" className="btn btn-secondary btn-sm">
+                <Phone size={13} />
+                <span>+44 1993 778629</span>
+              </a>
+              <a
+                href="https://www.whitehartminsterlovell.co.uk/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+              >
+                <ExternalLink size={13} />
+                <span>Website</span>
+              </a>
+              <a
+                href="https://ordertab.menu/whitehartminsterlovell/bookings"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-soft btn-sm"
+              >
+                <span>Book Table</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. TRASH & RECYCLING RULES + MARCH 2027 SCHEDULE */}
+      <section className="card card-padded vault-card-full" aria-labelledby="bins-heading">
+        <div className="section-head" style={{ marginBottom: 12 }}>
+          <div className="section-title-row">
+            <Recycle size={20} color="var(--forest)" />
+            <div>
+              <h2 id="bins-heading" style={{ fontSize: '1.22rem' }}>
+                Trash &amp; Recycling · March 2027 Schedule
+              </h2>
+              <div style={{ fontSize: '0.83rem', color: 'var(--ink-muted)' }}>
+                West Oxfordshire District Council (REF: Thursday 1) · Put bins out by 6:00 AM (Wed night)
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <a
+              href="https://westoxon.gov.uk/media/1yger4xu/thursday-1.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+            >
+              <ExternalLink size={13} />
+              <span>2026–27 WODC PDF</span>
+            </a>
+            <a
+              href="https://www.westoxon.gov.uk/bins-and-recycling/check-your-collection-day/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-soft btn-sm"
+            >
+              <span>Check Postcode</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Exact 2 Collection Days During Trip */}
+        <div className="field-grid two-col" style={{ marginBottom: 14 }}>
+          <div
+            style={{
+              padding: 14,
+              borderRadius: 12,
+              background: '#efede8',
+              border: '1px solid #cfc9be',
               display: 'flex',
               flexDirection: 'column',
               gap: 6,
             }}
           >
-            <div style={{ fontWeight: 700, color: '#6b3f0e', fontSize: '0.92rem' }}>
-              Cheltenham Festival Traffic Plan (Mar 16–19, 2027)
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.94rem' }}>
+                <Calendar size={15} color="var(--ink-primary)" />
+                Thu, March 11, 2027
+              </span>
+              <span className="badge badge-stone">Grey Week</span>
             </div>
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.84rem', color: '#6b3f0e', lineHeight: 1.55 }}>
-              <li>
-                <strong>Tue Mar 16:</strong> Hyper-local — Minster Lovell Hall & Swinbrook (&lt;15 mins drive).
-              </li>
-              <li>
-                <strong>Wed Mar 17:</strong> North via A361 to Stow & Broadwell (skip west A40).
-              </li>
-              <li>
-                <strong>Thu Mar 18:</strong> Kingham (The Wild Rabbit) & Chastleton House.
-              </li>
-              <li>
-                <strong>Fri Mar 19 (Gold Cup):</strong> Early Northleach, then east via A40/M40 to Murcott.
-              </li>
-            </ul>
-            <div style={{ fontSize: '0.8rem', color: '#7a4d17', marginTop: 4 }}>
-              UK Emergency: <strong>999</strong> (or 112) · Non-emergency: <strong>101</strong> · Base Postcode:{' '}
-              <strong>OX29 0RS</strong>
+            <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
+              Put out: Grey Rubbish Bin + Food Waste Caddy
+            </div>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+              <Clock size={13} />
+              Set out Wed evening, Mar 10 (collected from 6:00 AM Thu)
             </div>
           </div>
+
+          <div
+            style={{
+              padding: 14,
+              borderRadius: 12,
+              background: 'var(--forest-soft)',
+              border: '1px solid var(--forest-border)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.94rem', color: 'var(--forest)' }}>
+                <Calendar size={15} color="var(--forest)" />
+                Thu, March 18, 2027
+              </span>
+              <span className="badge badge-forest">Green Week</span>
+            </div>
+            <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--forest)' }}>
+              Put out: Blue-Lidded Recycling + Black Glass Box + Food Caddy
+            </div>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+              <Clock size={13} />
+              Set out Wed evening, Mar 17 (collected from 6:00 AM Thu)
+            </div>
+          </div>
+        </div>
+
+        {/* Simplified 4-Bin Cheat Sheet */}
+        <div className="field-grid two-col">
+          <div className="code-tile" style={{ background: '#edf3f8', borderColor: '#c9dce9' }}>
+            <div className="code-tile-label" style={{ color: 'var(--slate-blue)' }}>
+              Blue-Lidded Bin · Dry Recycling (Mar 18)
+            </div>
+            <div style={{ fontSize: '0.84rem', color: 'var(--ink-primary)', lineHeight: 1.55 }}>
+              <strong>Keep items loose (no bin bags).</strong> Paper, cardboard, envelopes, tins,
+              cans, clean foil, empty aerosols, cartons, plastic bottles (with tops/sprays), plastic
+              pots, tubs &amp; food trays.
+              <div style={{ marginTop: 5, color: 'var(--slate-blue)', fontSize: '0.81rem' }}>
+                <strong>Updated 2026–27 rule:</strong> Clean plastic bags, foil-lined pouches, cling
+                film &amp; bubble wrap are now accepted here too.
+              </div>
+            </div>
+          </div>
+
+          <div className="code-tile">
+            <div className="code-tile-label" style={{ color: 'var(--ink-primary)' }}>
+              Black Box · Glass Only (Mar 18)
+            </div>
+            <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
+              <strong>Glass bottles &amp; jars</strong> (wine/whisky bottles, jam &amp; sauce jars).
+              Remove metal lids and drop metal lids into the <strong>blue-lidded recycling bin</strong>{' '}
+              instead.
+            </div>
+          </div>
+
+          <div className="code-tile" style={{ background: 'var(--forest-soft)', borderColor: 'var(--forest-border)' }}>
+            <div className="code-tile-label" style={{ color: 'var(--forest)' }}>
+              Food Waste Caddy · Every Thu (Mar 11 &amp; Mar 18)
+            </div>
+            <div style={{ fontSize: '0.84rem', color: 'var(--ink-primary)', lineHeight: 1.55 }}>
+              All raw &amp; cooked food scraps, meat, fish, bones, tea bags, coffee grounds, dairy,
+              and veg peelings (no packaging). Line the kitchen caddy with compostable bags,
+              newspaper, an old plastic bag, or loose — empty into the outdoor black caddy.
+            </div>
+          </div>
+
+          <div className="code-tile" style={{ background: '#f2efea', borderColor: '#d7d1c6' }}>
+            <div className="code-tile-label" style={{ color: 'var(--hearth)' }}>
+              Grey Bin · General Rubbish (Mar 11)
+            </div>
+            <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
+              Everything non-recyclable: <strong>crisp packets</strong>,{' '}
+              <strong>sweet/chocolate wrappers</strong>, cellophane, tissues/napkins, hard plastics
+              (plant pots, toys), and food-soiled packaging.
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            marginTop: 12,
+            paddingTop: 10,
+            borderTop: '1px solid var(--border-subtle)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            gap: '6px 16px',
+            fontSize: '0.8rem',
+            color: 'var(--ink-muted)',
+          }}
+        >
+          <span>
+            WODC Bins Help:{' '}
+            <a href="tel:+441993861000" style={{ color: 'var(--forest)', fontWeight: 600 }}>
+              01993 861000
+            </a>{' '}
+            (lids must be closed; no extra bags beside bin)
+          </span>
+          <span>
+            UK Emergency: <strong>999</strong> (or 112) · Non-emergency: <strong>101</strong> · Base:{' '}
+            <strong>OX29 0RS</strong>
+          </span>
         </div>
       </section>
 
