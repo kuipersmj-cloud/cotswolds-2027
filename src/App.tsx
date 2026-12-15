@@ -278,13 +278,13 @@ export function App() {
     const now = new Date();
     now.setHours(12, 0, 0, 0);
     const start = new Date('2027-03-06T12:00:00');
-    const end = new Date('2027-03-19T12:00:00');
+    const end = new Date('2027-03-20T12:00:00');
     const diffStart = Math.round((start.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
     const diffEnd = Math.round((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
     if (diffStart > 0) return `${diffStart} days until departure`;
-    if (diffEnd >= 0) return `Day ${Math.abs(diffStart) + 1} of 14 in the Cotswolds`;
-    return 'March 6–19, 2027';
-  }, []);
+    if (diffEnd >= 0) return `Day ${Math.abs(diffStart) + 1} of ${tripState.days.length} on the trip`;
+    return 'March 6–20, 2027';
+  }, [tripState.days.length]);
 
   return (
     <div className="app-shell">
@@ -297,7 +297,7 @@ export function App() {
             </div>
             <div style={{ minWidth: 0 }}>
               <div className="brand-title">Cotswolds 2027</div>
-              <div className="brand-sub">Mar 6 – Mar 19 · Minster Lovell</div>
+              <div className="brand-sub">Mar 6 – Mar 20 · Minster Lovell</div>
             </div>
           </div>
 
@@ -310,7 +310,7 @@ export function App() {
             >
               <CalendarDays size={16} />
               <span>Daily Plan</span>
-              <span className="tab-count">14</span>
+              <span className="tab-count">{tripState.days.length}</span>
             </button>
             <button
               id="nav-tab-reservations"

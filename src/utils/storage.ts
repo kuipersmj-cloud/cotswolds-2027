@@ -1,11 +1,39 @@
 import type { SyncConfig, TripState } from '../types/trip';
-import { createInitialTripState } from '../data/cotswolds2027Seed';
+import { createInitialTripState, DATA_VERSION } from '../data/cotswolds2027Seed';
 
 const STATE_KEY = 'cotswolds_2027_state_v1';
 const SYNC_KEY = 'cotswolds_2027_sync_v1';
 
 export function makeId(prefix = 'id'): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/**
+ * Non-destructively merges newly added seed days & reservations (e.g., Day 15 London Day-Trip)
+ * into existing saved state while preserving all user edits, checkoffs, codes, and custom items.
+ */
+export function migrateTripState(state: TripState): TripState {
+  const seed = createInitialTripState();
+  const existingDayDates = new Set(state.days.map((d) => d.date));
+  const missingDays = seed.days.filter((d) => !existingDayDates.has(d.date));
+
+  const existingResIds = new Set(state.reservations.map((r) => r.id));
+  const missingReservations = seed.reservations.filter((r) => !existingResIds.has(r.id));
+
+  if (
+    missingDays.length === 0 &&
+    missingReservations.length === 0 &&
+    (state.version || 1) >= DATA_VERSION
+  ) {
+    return state;
+  }
+
+  return {
+    ...state,
+    version: DATA_VERSION,
+    days: [...state.days, ...missingDays].sort((a, b) => a.dayNumber - b.dayNumber),
+    reservations: [...state.reservations, ...missingReservations],
+  };
 }
 
 export function loadTripState(): TripState {
@@ -15,7 +43,7 @@ export function loadTripState(): TripState {
       const parsed = JSON.parse(raw) as Partial<TripState>;
       const fallback = createInitialTripState();
       if (parsed && Array.isArray(parsed.days) && parsed.days.length > 0) {
-        return {
+        const merged: TripState = {
           ...fallback,
           ...parsed,
           villa: { ...fallback.villa, ...(parsed.villa || {}) },
@@ -24,6 +52,11 @@ export function loadTripState(): TripState {
           reservations: Array.isArray(parsed.reservations) ? parsed.reservations : fallback.reservations,
           days: parsed.days,
         };
+        const migrated = migrateTripState(merged);
+        if (migrated !== merged) {
+          saveTripState(migrated);
+        }
+        return migrated;
       }
     }
   } catch {

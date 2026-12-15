@@ -1,6 +1,6 @@
 export type ActiveTab = 'daily' | 'reservations' | 'logistics';
 
-export type StopKind = 'activity' | 'lunch' | 'event' | 'provisions' | 'spirits';
+export type StopKind = 'activity' | 'lunch' | 'dinner' | 'event' | 'provisions' | 'spirits' | 'transit';
 
 export interface DayStop {
   id: string;

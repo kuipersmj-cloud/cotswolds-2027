@@ -1,4 +1,5 @@
 import type { TripState } from '../types/trip';
+import { migrateTripState } from './storage';
 
 interface SyncApiResponse {
   ok: boolean;
@@ -102,9 +103,9 @@ export async function pushStateToCloud(
  */
 export function resolveNewestState(local: TripState, remote: TripState | null): TripState {
   if (!remote || !Array.isArray(remote.days) || remote.days.length === 0) {
-    return local;
+    return migrateTripState(local);
   }
   const localTs = Date.parse(local.updatedAt || '1970-01-01');
   const remoteTs = Date.parse(remote.updatedAt || '1970-01-01');
-  return remoteTs > localTs ? remote : local;
+  return migrateTripState(remoteTs > localTs ? remote : local);
 }

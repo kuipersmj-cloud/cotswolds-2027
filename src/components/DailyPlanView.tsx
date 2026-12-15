@@ -18,6 +18,7 @@ import {
   Route,
   ShoppingBag,
   Star,
+  TrainFront,
   Trash2,
   Utensils,
   Wine,
@@ -53,9 +54,11 @@ const STOP_KIND_META: Record<
 > = {
   activity: { label: 'Heritage & Explore', badgeClass: 'badge-slate', icon: <MapPin size={12} /> },
   lunch: { label: 'Main Lunch', badgeClass: 'badge-honey', icon: <Utensils size={12} /> },
-  event: { label: 'Evening Event', badgeClass: 'badge-hearth', icon: <Music size={12} /> },
-  provisions: { label: 'Provisions', badgeClass: 'badge-stone', icon: <ShoppingBag size={12} /> },
-  spirits: { label: 'Wine & Whisky', badgeClass: 'badge-forest', icon: <Wine size={12} /> },
+  dinner: { label: 'Main Dinner', badgeClass: 'badge-honey', icon: <Utensils size={12} /> },
+  event: { label: 'Theatre & Events', badgeClass: 'badge-hearth', icon: <Music size={12} /> },
+  provisions: { label: 'Provisions & Shops', badgeClass: 'badge-stone', icon: <ShoppingBag size={12} /> },
+  spirits: { label: 'Pubs, Wine & Whisky', badgeClass: 'badge-forest', icon: <Wine size={12} /> },
+  transit: { label: 'Train & Transit', badgeClass: 'badge-slate', icon: <TrainFront size={12} /> },
 };
 
 export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
@@ -556,9 +559,11 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                   >
                     <option value="activity">Heritage & Explore</option>
                     <option value="lunch">Main Lunch</option>
-                    <option value="event">Evening Event</option>
-                    <option value="provisions">Provisions / Farm Shop</option>
-                    <option value="spirits">Wine & Whisky</option>
+                    <option value="dinner">Main Dinner</option>
+                    <option value="event">Theatre & Events</option>
+                    <option value="provisions">Provisions & Shops</option>
+                    <option value="spirits">Pubs, Wine & Whisky</option>
+                    <option value="transit">Train & Transit</option>
                   </select>
                 </label>
               </div>
