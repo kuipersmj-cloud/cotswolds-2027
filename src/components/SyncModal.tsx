@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { SyncConfig, SyncStatus, TripState } from '../types/trip';
-import { buildMagicSyncLink } from '../utils/storage';
+import { buildMagicSyncLink, migrateTripState } from '../utils/storage';
 
 interface SyncModalProps {
   syncConfig: SyncConfig;
@@ -82,7 +82,8 @@ export const SyncModal: React.FC<SyncModalProps> = ({
       if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.reservations)) {
         throw new Error('This file is not a valid Cotswolds 2027 backup JSON.');
       }
-      onImportState({ ...parsed, updatedAt: new Date().toISOString() });
+      const migrated = migrateTripState(parsed);
+      onImportState({ ...migrated, updatedAt: new Date().toISOString() });
       onClose();
     } catch (err) {
       setImportError(err instanceof Error ? err.message : 'Could not read backup file.');

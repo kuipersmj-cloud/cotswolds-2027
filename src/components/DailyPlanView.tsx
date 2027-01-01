@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   Car,
   Check,
   ChevronLeft,
   ChevronRight,
   Clock,
   Copy,
+  Edit3,
   ExternalLink,
   Footprints,
   Home,
@@ -42,6 +45,13 @@ interface DailyPlanViewProps {
   onSelectDay: (dayNumber: number) => void;
   onToggleStopCompleted: (dayNumber: number, stopId: string) => void;
   onUpdateStopNotes: (dayNumber: number, stopId: string, notes: string) => void;
+  onReorderStop: (dayNumber: number, stopId: string, direction: 'up' | 'down') => void;
+  onSaveStop: (
+    fromDayNumber: number,
+    toDayNumber: number,
+    updatedStop: DayStop,
+    syncLinkedReservationDate: boolean
+  ) => void;
   onAddStop: (dayNumber: number, stop: DayStop) => void;
   onDeleteStop: (dayNumber: number, stopId: string) => void;
   onJumpToReservation: (reservationId: string) => void;
@@ -69,6 +79,8 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
   onSelectDay,
   onToggleStopCompleted,
   onUpdateStopNotes,
+  onReorderStop,
+  onSaveStop,
   onAddStop,
   onDeleteStop,
   onJumpToReservation,
@@ -78,7 +90,14 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
   const [editingNoteStopId, setEditingNoteStopId] = useState<string | null>(null);
   const [draftNote, setDraftNote] = useState('');
 
+  // Edit / Move existing stop modal state
+  const [editingStop, setEditingStop] = useState<DayStop | null>(null);
+  const [editTargetDay, setEditTargetDay] = useState<number>(selectedDayNumber);
+  const [syncResDate, setSyncResDate] = useState<boolean>(true);
+  const [confirmDeleteStop, setConfirmDeleteStop] = useState<boolean>(false);
+
   // New stop form state
+  const [newTargetDay, setNewTargetDay] = useState<number>(selectedDayNumber);
   const [newTitle, setNewTitle] = useState('');
   const [newKind, setNewKind] = useState<StopKind>('activity');
   const [newTime, setNewTime] = useState('');
@@ -86,6 +105,7 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
   const [newMapQuery, setNewMapQuery] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newPhone, setNewPhone] = useState('');
+  const [newWebsite, setNewWebsite] = useState('');
 
   const reservationById = useMemo(() => {
     const map = new Map<string, Reservation>();
@@ -110,6 +130,26 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
   );
   const homeNavUrl = useMemo(() => googleMapsDirectionsUrl(homeBaseAddress), [homeBaseAddress]);
 
+  const openAddStopModal = () => {
+    setNewTargetDay(activeDay.dayNumber);
+    setNewTitle('');
+    setNewKind('activity');
+    setNewTime('');
+    setNewLocation('');
+    setNewMapQuery('');
+    setNewDesc('');
+    setNewPhone('');
+    setNewWebsite('');
+    setShowAddModal(true);
+  };
+
+  const openEditStopModal = (stop: DayStop) => {
+    setEditingStop({ ...stop });
+    setEditTargetDay(activeDay.dayNumber);
+    setSyncResDate(true);
+    setConfirmDeleteStop(false);
+  };
+
   const handleSaveNewStop = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
@@ -123,16 +163,36 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
       mapQuery: newMapQuery.trim() || `${newTitle.trim()}, ${loc}`,
       description: newDesc.trim() || 'Custom itinerary stop.',
       phone: newPhone.trim() || undefined,
+      website: newWebsite.trim() || undefined,
       isCustom: true,
     };
-    onAddStop(activeDay.dayNumber, stop);
-    setNewTitle('');
-    setNewTime('');
-    setNewLocation('');
-    setNewMapQuery('');
-    setNewDesc('');
-    setNewPhone('');
+    onAddStop(newTargetDay, stop);
+    if (newTargetDay !== activeDay.dayNumber) {
+      onSelectDay(newTargetDay);
+    }
     setShowAddModal(false);
+  };
+
+  const handleSaveEditedStop = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingStop || !editingStop.title.trim()) return;
+    const loc = editingStop.locationLabel.trim() || 'Cotswolds, United Kingdom';
+    const cleaned: DayStop = {
+      ...editingStop,
+      title: editingStop.title.trim(),
+      subtitle: editingStop.subtitle?.trim() || undefined,
+      time: editingStop.time?.trim() || undefined,
+      locationLabel: loc,
+      mapQuery: editingStop.mapQuery.trim() || `${editingStop.title.trim()}, ${loc}`,
+      description: editingStop.description.trim(),
+      physicalNote: editingStop.physicalNote?.trim() || undefined,
+      hoursNote: editingStop.hoursNote?.trim() || undefined,
+      phone: editingStop.phone?.trim() || undefined,
+      website: editingStop.website?.trim() || undefined,
+      userNotes: editingStop.userNotes?.trim() || undefined,
+    };
+    onSaveStop(activeDay.dayNumber, editTargetDay, cleaned, syncResDate);
+    setEditingStop(null);
   };
 
   const dayHasMichelin = (day: TripDay) =>
@@ -177,8 +237,8 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
       </div>
 
       <div className="daily-layout">
-        {/* Desktop Vertical 14-Day Rail */}
-        <aside className="day-rail-desktop" aria-label="14-day itinerary">
+        {/* Desktop Vertical Day Rail */}
+        <aside className="day-rail-desktop" aria-label="Trip daily itinerary">
           {days.map((day) => {
             const m = formatDayHeading(day.date);
             const isSelected = day.dayNumber === activeDay.dayNumber;
@@ -243,9 +303,10 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                   <span>Drive Home</span>
                 </a>
                 <button
+                  id="btn-add-stop"
                   type="button"
                   className="btn btn-soft btn-sm"
-                  onClick={() => setShowAddModal(true)}
+                  onClick={openAddStopModal}
                 >
                   <Plus size={15} />
                   <span>Add Stop</span>
@@ -274,17 +335,20 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
 
           {/* Ordered Stops Stack */}
           <div className="stops-stack">
-            {activeDay.stops.map((stop) => {
+            {activeDay.stops.map((stop, index) => {
               const kindMeta = STOP_KIND_META[stop.kind];
               const linkedRes = stop.reservationId
                 ? reservationById.get(stop.reservationId)
                 : undefined;
               const mapsUrl = googleMapsDirectionsUrl(stop.mapQuery);
               const isEditingNote = editingNoteStopId === stop.id;
+              const isFirst = index === 0;
+              const isLast = index === activeDay.stops.length - 1;
 
               return (
                 <article
                   key={stop.id}
+                  id={`stop-card-${stop.id}`}
                   className={`stop-card ${stop.completed ? 'completed' : ''}`}
                 >
                   <div className="stop-card-head">
@@ -339,15 +403,40 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      className={`check-circle ${stop.completed ? 'checked' : ''}`}
-                      onClick={() => onToggleStopCompleted(activeDay.dayNumber, stop.id)}
-                      title={stop.completed ? 'Mark as not visited yet' : 'Mark stop visited'}
-                      aria-label={`Mark ${stop.title} visited`}
-                    >
-                      {stop.completed && <Check size={15} strokeWidth={3} />}
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        className="btn btn-soft btn-icon"
+                        style={{ width: 28, height: 28, opacity: isFirst ? 0.3 : 1 }}
+                        disabled={isFirst}
+                        onClick={() => onReorderStop(activeDay.dayNumber, stop.id, 'up')}
+                        title="Move stop earlier in the day"
+                        aria-label={`Move ${stop.title} up`}
+                      >
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-soft btn-icon"
+                        style={{ width: 28, height: 28, opacity: isLast ? 0.3 : 1 }}
+                        disabled={isLast}
+                        onClick={() => onReorderStop(activeDay.dayNumber, stop.id, 'down')}
+                        title="Move stop later in the day"
+                        aria-label={`Move ${stop.title} down`}
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className={`check-circle ${stop.completed ? 'checked' : ''}`}
+                        style={{ marginLeft: 4 }}
+                        onClick={() => onToggleStopCompleted(activeDay.dayNumber, stop.id)}
+                        title={stop.completed ? 'Mark as not visited yet' : 'Mark stop visited'}
+                        aria-label={`Mark ${stop.title} visited`}
+                      >
+                        {stop.completed && <Check size={15} strokeWidth={3} />}
+                      </button>
+                    </div>
                   </div>
 
                   <p className="stop-description">{stop.description}</p>
@@ -367,7 +456,7 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                         <div className="stop-note-box">
                           <Clock size={15} style={{ flexShrink: 0, marginTop: 2, color: 'var(--forest)' }} />
                           <span>
-                            <strong>Hours: </strong>
+                            <strong>Hours / Timing: </strong>
                             {stop.hoursNote}
                           </span>
                         </div>
@@ -473,20 +562,25 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                       {stop.userNotes ? 'Edit Note' : '+ Note'}
                     </button>
 
-                    {stop.isCustom && (
-                      <button
-                        type="button"
-                        className="btn btn-danger-ghost btn-sm"
-                        onClick={() => onDeleteStop(activeDay.dayNumber, stop.id)}
-                        title="Remove custom stop"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => openEditStopModal(stop)}
+                      title="Edit details or move stop to another day"
+                    >
+                      <Edit3 size={13} />
+                      <span>Edit / Move</span>
+                    </button>
                   </div>
                 </article>
               );
             })}
+
+            {activeDay.stops.length === 0 && (
+              <div className="card card-padded" style={{ textAlign: 'center', color: 'var(--ink-muted)' }}>
+                No stops scheduled on Day {activeDay.dayNumber} yet. Tap <strong>Add Stop</strong> above to add one.
+              </div>
+            )}
           </div>
 
           {/* Prev / Next Day Footer */}
@@ -528,7 +622,7 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
         <div className="modal-backdrop" onClick={() => setShowAddModal(false)}>
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Add Stop to Day {activeDay.dayNumber}</h3>
+              <h3>Add Stop to Itinerary</h3>
               <button
                 type="button"
                 className="btn btn-soft btn-icon"
@@ -539,6 +633,23 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
               </button>
             </div>
             <form onSubmit={handleSaveNewStop} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <label className="field-group">
+                <span className="field-label">Day</span>
+                <select
+                  className="select"
+                  value={newTargetDay}
+                  onChange={(e) => setNewTargetDay(Number(e.target.value))}
+                >
+                  {days.map((d) => {
+                    const m = formatDayHeading(d.date);
+                    return (
+                      <option key={d.dayNumber} value={d.dayNumber}>
+                        Day {d.dayNumber} · {m.shortWeekday}, {m.monthShort} {m.dayNum} — {d.title}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
               <div className="field-grid two-col">
                 <label className="field-group">
                   <span className="field-label">Place / Stop Name *</span>
@@ -596,15 +707,26 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                   placeholder="Leave blank to search by Place + Town in Google Maps"
                 />
               </label>
-              <label className="field-group">
-                <span className="field-label">Phone (Optional)</span>
-                <input
-                  className="input"
-                  value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
-                  placeholder="+44 ..."
-                />
-              </label>
+              <div className="field-grid two-col">
+                <label className="field-group">
+                  <span className="field-label">Phone (Optional)</span>
+                  <input
+                    className="input"
+                    value={newPhone}
+                    onChange={(e) => setNewPhone(e.target.value)}
+                    placeholder="+44 ..."
+                  />
+                </label>
+                <label className="field-group">
+                  <span className="field-label">Website (Optional)</span>
+                  <input
+                    className="input"
+                    value={newWebsite}
+                    onChange={(e) => setNewWebsite(e.target.value)}
+                    placeholder="https://..."
+                  />
+                </label>
+              </div>
               <label className="field-group">
                 <span className="field-label">Notes / Details</span>
                 <textarea
@@ -623,8 +745,252 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary">
-                  Add to Day {activeDay.dayNumber}
+                  Add to Day {newTargetDay}
                 </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit / Move Any Stop Modal */}
+      {editingStop && (
+        <div className="modal-backdrop" onClick={() => setEditingStop(null)}>
+          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Edit or Move Stop</h3>
+              <button
+                type="button"
+                className="btn btn-soft btn-icon"
+                onClick={() => setEditingStop(null)}
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleSaveEditedStop} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <label className="field-group">
+                <span className="field-label">Scheduled Day (Move to Another Day)</span>
+                <select
+                  className="select"
+                  value={editTargetDay}
+                  onChange={(e) => setEditTargetDay(Number(e.target.value))}
+                >
+                  {days.map((d) => {
+                    const m = formatDayHeading(d.date);
+                    return (
+                      <option key={d.dayNumber} value={d.dayNumber}>
+                        Day {d.dayNumber} · {m.shortWeekday}, {m.monthShort} {m.dayNum} — {d.title}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
+
+              {editingStop.reservationId && (
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                    padding: '9px 12px',
+                    borderRadius: 9,
+                    background: 'var(--forest-soft)',
+                    color: 'var(--forest)',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={syncResDate}
+                    onChange={(e) => setSyncResDate(e.target.checked)}
+                  />
+                  Keep linked reservation date &amp; time synced (preserves confirmation # &amp; status)
+                </label>
+              )}
+
+              <div className="field-grid two-col">
+                <label className="field-group">
+                  <span className="field-label">Place / Stop Name *</span>
+                  <input
+                    className="input"
+                    required
+                    value={editingStop.title}
+                    onChange={(e) => setEditingStop({ ...editingStop, title: e.target.value })}
+                  />
+                </label>
+                <label className="field-group">
+                  <span className="field-label">Category</span>
+                  <select
+                    className="select"
+                    value={editingStop.kind}
+                    onChange={(e) =>
+                      setEditingStop({ ...editingStop, kind: e.target.value as StopKind })
+                    }
+                  >
+                    <option value="activity">Heritage & Explore</option>
+                    <option value="lunch">Main Lunch</option>
+                    <option value="dinner">Main Dinner</option>
+                    <option value="event">Theatre & Events</option>
+                    <option value="provisions">Provisions & Shops</option>
+                    <option value="spirits">Pubs, Wine & Whisky</option>
+                    <option value="transit">Train & Transit</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="field-grid two-col">
+                <label className="field-group">
+                  <span className="field-label">Time</span>
+                  <input
+                    className="input"
+                    value={editingStop.time || ''}
+                    onChange={(e) => setEditingStop({ ...editingStop, time: e.target.value })}
+                    placeholder="e.g. 12:30 PM"
+                  />
+                </label>
+                <label className="field-group">
+                  <span className="field-label">Town / Village</span>
+                  <input
+                    className="input"
+                    value={editingStop.locationLabel}
+                    onChange={(e) =>
+                      setEditingStop({ ...editingStop, locationLabel: e.target.value })
+                    }
+                  />
+                </label>
+              </div>
+
+              <label className="field-group">
+                <span className="field-label">Google Maps Destination Address / Postcode</span>
+                <input
+                  className="input"
+                  value={editingStop.mapQuery}
+                  onChange={(e) => setEditingStop({ ...editingStop, mapQuery: e.target.value })}
+                />
+              </label>
+
+              <div className="field-grid two-col">
+                <label className="field-group">
+                  <span className="field-label">Phone</span>
+                  <input
+                    className="input"
+                    value={editingStop.phone || ''}
+                    onChange={(e) => setEditingStop({ ...editingStop, phone: e.target.value })}
+                  />
+                </label>
+                <label className="field-group">
+                  <span className="field-label">Website</span>
+                  <input
+                    className="input"
+                    value={editingStop.website || ''}
+                    onChange={(e) => setEditingStop({ ...editingStop, website: e.target.value })}
+                  />
+                </label>
+              </div>
+
+              <label className="field-group">
+                <span className="field-label">Description</span>
+                <textarea
+                  className="textarea"
+                  value={editingStop.description}
+                  onChange={(e) => setEditingStop({ ...editingStop, description: e.target.value })}
+                />
+              </label>
+
+              <div className="field-grid two-col">
+                <label className="field-group">
+                  <span className="field-label">Hours / Timing Note</span>
+                  <input
+                    className="input"
+                    value={editingStop.hoursNote || ''}
+                    onChange={(e) => setEditingStop({ ...editingStop, hoursNote: e.target.value })}
+                  />
+                </label>
+                <label className="field-group">
+                  <span className="field-label">Access / Walking Note</span>
+                  <input
+                    className="input"
+                    value={editingStop.physicalNote || ''}
+                    onChange={(e) =>
+                      setEditingStop({ ...editingStop, physicalNote: e.target.value })
+                    }
+                  />
+                </label>
+              </div>
+
+              <label className="field-group">
+                <span className="field-label">My Personal Note</span>
+                <input
+                  className="input"
+                  value={editingStop.userNotes || ''}
+                  onChange={(e) => setEditingStop({ ...editingStop, userNotes: e.target.value })}
+                  placeholder="Parking tips, table request, reminders..."
+                />
+              </label>
+
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 10,
+                  marginTop: 6,
+                  paddingTop: 12,
+                  borderTop: '1px solid var(--border-subtle)',
+                }}
+              >
+                {!confirmDeleteStop ? (
+                  <button
+                    type="button"
+                    className="btn btn-danger-ghost btn-sm"
+                    onClick={() => setConfirmDeleteStop(true)}
+                  >
+                    <Trash2 size={14} />
+                    <span>Remove Stop</span>
+                  </button>
+                ) : (
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--hearth)', fontWeight: 600 }}>
+                      Remove from day?
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      style={{ background: 'var(--hearth)', color: '#fff' }}
+                      onClick={() => {
+                        onDeleteStop(activeDay.dayNumber, editingStop.id);
+                        setEditingStop(null);
+                      }}
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-soft btn-sm"
+                      onClick={() => setConfirmDeleteStop(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setEditingStop(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn-primary">
+                    {editTargetDay !== activeDay.dayNumber
+                      ? `Move to Day ${editTargetDay}`
+                      : 'Save Changes'}
+                  </button>
+                </div>
               </div>
             </form>
           </div>

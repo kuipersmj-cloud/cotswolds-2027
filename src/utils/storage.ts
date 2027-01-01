@@ -8,12 +8,25 @@ export function makeId(prefix = 'id'): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+const OLD_DEFAULT_NOTES = {
+  res_royal_oak:
+    'Open Thu–Sat lunch. 1 Michelin Star — wild game & organic produce beside a roaring fire.',
+  res_potting_shed:
+    'Country pub with wood-burning stoves & modern British cooking before heading to Cheltenham.',
+  res_hampton_court: 'Indoor State Apartments, Great Hall & Tudor Kitchens.',
+} as const;
+
 /**
- * Non-destructively merges newly added seed days & reservations (e.g., Day 15 London Day-Trip)
- * into existing saved state while preserving all user edits, checkoffs, codes, and custom items.
+ * Non-destructively migrates saved trip state to the latest DATA_VERSION:
+ * - Preserves 100% of user edits: reservation done flags, confirmation codes, custom notes,
+ *   custom reservations, villa codes, flights, car rentals, stop checkmarks, and custom stops.
+ * - v1 -> v2: appends Day 15 (London Day-Trip) and its 3 reservations if missing.
+ * - v2 -> v3: applies Mar 6 (Hampton Court 10 AM), Mar 11 & Mar 13 swap, and Potting Shed phone update.
  */
 export function migrateTripState(state: TripState): TripState {
+  const currentVersion = state.version || 1;
   const seed = createInitialTripState();
+
   const existingDayDates = new Set(state.days.map((d) => d.date));
   const missingDays = seed.days.filter((d) => !existingDayDates.has(d.date));
 
@@ -23,16 +36,102 @@ export function migrateTripState(state: TripState): TripState {
   if (
     missingDays.length === 0 &&
     missingReservations.length === 0 &&
-    (state.version || 1) >= DATA_VERSION
+    currentVersion >= DATA_VERSION
   ) {
     return state;
+  }
+
+  let nextDays = [...state.days, ...missingDays].sort((a, b) => a.dayNumber - b.dayNumber);
+  let nextReservations = [...state.reservations, ...missingReservations];
+
+  // v2 -> v3 surgical doc sync: Day 1 (Mar 6) + Day 6 (Mar 11) <-> Day 8 (Mar 13) swap
+  if (currentVersion < 3) {
+    const seedResById = new Map(seed.reservations.map((r) => [r.id, r]));
+
+    nextReservations = nextReservations.map((res) => {
+      if (res.id === 'res_royal_oak') {
+        const seedRes = seedResById.get('res_royal_oak')!;
+        const isOldDate = res.tripDate === '2027-03-11' || /Mar 11/i.test(res.dateDisplay);
+        return {
+          ...res,
+          tripDate: isOldDate ? seedRes.tripDate : res.tripDate,
+          dateDisplay: isOldDate ? seedRes.dateDisplay : res.dateDisplay,
+          notes: res.notes === OLD_DEFAULT_NOTES.res_royal_oak ? seedRes.notes : res.notes,
+        };
+      }
+      if (res.id === 'res_potting_shed') {
+        const seedRes = seedResById.get('res_potting_shed')!;
+        const isOldDate = res.tripDate === '2027-03-13' || /Mar 13/i.test(res.dateDisplay);
+        const isOldPhone = !res.phone || res.phone.replace(/\s+/g, '') === '+441666822211';
+        return {
+          ...res,
+          tripDate: isOldDate ? seedRes.tripDate : res.tripDate,
+          dateDisplay: isOldDate ? seedRes.dateDisplay : res.dateDisplay,
+          phone: isOldPhone ? seedRes.phone : res.phone,
+          notes: res.notes === OLD_DEFAULT_NOTES.res_potting_shed ? seedRes.notes : res.notes,
+        };
+      }
+      if (res.id === 'res_hampton_court') {
+        const seedRes = seedResById.get('res_hampton_court')!;
+        const isOldTime = res.dateDisplay === 'Sat, Mar 6, 2027 at 2:30 PM';
+        return {
+          ...res,
+          dateDisplay: isOldTime ? seedRes.dateDisplay : res.dateDisplay,
+          notes: res.notes === OLD_DEFAULT_NOTES.res_hampton_court ? seedRes.notes : res.notes,
+        };
+      }
+      return res;
+    });
+
+    // Preserve any completed checkmarks & userNotes on stops that moved or changed IDs
+    const savedStopMetaByKey = new Map<string, { completed?: boolean; userNotes?: string }>();
+    for (const day of nextDays) {
+      for (const stop of day.stops) {
+        if (stop.completed || stop.userNotes) {
+          const meta = { completed: stop.completed, userNotes: stop.userNotes };
+          savedStopMetaByKey.set(`id:${stop.id}`, meta);
+          if (stop.reservationId) {
+            savedStopMetaByKey.set(`res:${stop.reservationId}`, meta);
+          }
+          savedStopMetaByKey.set(`title:${stop.title.trim().toLowerCase()}`, meta);
+        }
+      }
+    }
+
+    const updatedDates = new Set(['2027-03-06', '2027-03-11', '2027-03-13']);
+    const seedDayByDate = new Map(seed.days.map((d) => [d.date, d]));
+
+    nextDays = nextDays.map((existingDay) => {
+      if (!updatedDates.has(existingDay.date)) return existingDay;
+      const seedDay = seedDayByDate.get(existingDay.date);
+      if (!seedDay) return existingDay;
+
+      const customStops = existingDay.stops.filter((s) => s.isCustom);
+      const hydratedSeedStops = seedDay.stops.map((s) => {
+        const carried =
+          savedStopMetaByKey.get(`id:${s.id}`) ||
+          (s.reservationId ? savedStopMetaByKey.get(`res:${s.reservationId}`) : undefined) ||
+          savedStopMetaByKey.get(`title:${s.title.trim().toLowerCase()}`);
+        if (!carried) return s;
+        return {
+          ...s,
+          ...(carried.completed !== undefined ? { completed: carried.completed } : {}),
+          ...(carried.userNotes ? { userNotes: carried.userNotes } : {}),
+        };
+      });
+
+      return {
+        ...seedDay,
+        stops: [...hydratedSeedStops, ...customStops],
+      };
+    });
   }
 
   return {
     ...state,
     version: DATA_VERSION,
-    days: [...state.days, ...missingDays].sort((a, b) => a.dayNumber - b.dayNumber),
-    reservations: [...state.reservations, ...missingReservations],
+    days: nextDays,
+    reservations: nextReservations,
   };
 }
 

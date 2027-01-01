@@ -31,7 +31,7 @@ import {
   saveTripState,
 } from './utils/storage';
 import { pullStateFromCloud, pushStateToCloud, resolveNewestState } from './utils/sync';
-import { googleMapsDirectionsUrl } from './utils/maps';
+import { formatDayHeading, googleMapsDirectionsUrl } from './utils/maps';
 import { DailyPlanView } from './components/DailyPlanView';
 import { ReservationsView } from './components/ReservationsView';
 import { QuickReferenceView } from './components/QuickReferenceView';
@@ -193,6 +193,88 @@ export function App() {
     notify(`Added "${stop.title}" to Day ${dayNumber}`);
   };
 
+  const handleReorderStop = (dayNumber: number, stopId: string, direction: 'up' | 'down') => {
+    mutateTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((d) => {
+        if (d.dayNumber !== dayNumber) return d;
+        const idx = d.stops.findIndex((s) => s.id === stopId);
+        if (idx < 0) return d;
+        const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= d.stops.length) return d;
+        const nextStops = [...d.stops];
+        [nextStops[idx], nextStops[targetIdx]] = [nextStops[targetIdx], nextStops[idx]];
+        return { ...d, stops: nextStops };
+      }),
+    }));
+  };
+
+  const handleSaveStop = (
+    fromDayNumber: number,
+    toDayNumber: number,
+    updatedStop: DayStop,
+    syncLinkedReservationDate: boolean
+  ) => {
+    mutateTrip((prev) => {
+      const targetDay = prev.days.find((d) => d.dayNumber === toDayNumber);
+      const movedDay = fromDayNumber !== toDayNumber;
+
+      const nextDays = prev.days.map((d) => {
+        if (!movedDay && d.dayNumber === fromDayNumber) {
+          return {
+            ...d,
+            stops: d.stops.map((s) => (s.id === updatedStop.id ? updatedStop : s)),
+          };
+        }
+        if (movedDay && d.dayNumber === fromDayNumber) {
+          return {
+            ...d,
+            stops: d.stops.filter((s) => s.id !== updatedStop.id),
+          };
+        }
+        if (movedDay && d.dayNumber === toDayNumber) {
+          return {
+            ...d,
+            stops: [...d.stops, updatedStop],
+          };
+        }
+        return d;
+      });
+
+      let nextReservations = prev.reservations;
+      if (syncLinkedReservationDate && updatedStop.reservationId && targetDay) {
+        const meta = formatDayHeading(targetDay.date);
+        const datePrefix = `${meta.shortWeekday}, ${meta.monthShort} ${meta.dayNum}, 2027`;
+        const nextDateDisplay = updatedStop.time
+          ? `${datePrefix} at ${updatedStop.time}`
+          : datePrefix;
+
+        nextReservations = prev.reservations.map((r) =>
+          r.id === updatedStop.reservationId
+            ? {
+                ...r,
+                tripDate: targetDay.date,
+                dateDisplay: nextDateDisplay,
+              }
+            : r
+        );
+      }
+
+      return {
+        ...prev,
+        days: nextDays,
+        reservations: nextReservations,
+      };
+    });
+
+    if (fromDayNumber !== toDayNumber) {
+      setSelectedDay(toDayNumber);
+      notify(`Moved "${updatedStop.title}" to Day ${toDayNumber}`);
+    } else {
+      notify(`Updated "${updatedStop.title}"`);
+    }
+  };
+
   const handleDeleteStop = (dayNumber: number, stopId: string) => {
     mutateTrip((prev) => ({
       ...prev,
@@ -202,7 +284,7 @@ export function App() {
           : d
       ),
     }));
-    notify('Removed custom stop');
+    notify('Removed stop from day');
   };
 
   // Handlers for Reservations
@@ -421,6 +503,8 @@ export function App() {
             onSelectDay={setSelectedDay}
             onToggleStopCompleted={handleToggleStopCompleted}
             onUpdateStopNotes={handleUpdateStopNotes}
+            onReorderStop={handleReorderStop}
+            onSaveStop={handleSaveStop}
             onAddStop={handleAddStop}
             onDeleteStop={handleDeleteStop}
             onJumpToReservation={handleJumpToReservation}
