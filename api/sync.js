@@ -25,6 +25,29 @@ function validateTargetUrl(rawUrl) {
   return parsed;
 }
 
+function diagnoseNonJsonHtml(text, finalUrl) {
+  const lower = (text || '').toLowerCase();
+  const urlLower = (finalUrl || '').toLowerCase();
+  if (
+    urlLower.includes('accounts.google.com') ||
+    lower.includes('accounts.google.com') ||
+    lower.includes('servicelogin') ||
+    lower.includes('sign in - google accounts')
+  ) {
+    return 'Google redirected to a sign-in page. In Apps Script click Deploy -> Manage deployments -> Edit (pencil) -> set "Who has access" to "Anyone" (NOT "Only myself" or "Anyone with Google account"), select "New version", and click Deploy.';
+  }
+  if (lower.includes('sorry, unable to open the file') || lower.includes('page not found')) {
+    return 'Google Apps Script could not find that deployment. Make sure you copied the exact Web App URL ending in /exec (not /dev) from Deploy -> Manage deployments.';
+  }
+  if (lower.includes('script function not found: doget') || lower.includes('script function not found: dopost')) {
+    return 'Apps Script is missing doGet/doPost. Paste the full docs/google-apps-script.js code, click Save, then Deploy -> Manage deployments -> Edit -> New version -> Deploy.';
+  }
+  if (lower.includes('typeerror') || lower.includes('exception:') || lower.includes('referenceerror')) {
+    return 'Apps Script threw a runtime error. Make sure the script was created inside a Google Sheet (Extensions -> Apps Script), paste the latest docs/google-apps-script.js, Save, and deploy a New version.';
+  }
+  return 'Google Apps Script returned a non-JSON response. Make sure "Execute as" is "Me", "Who has access" is set to "Anyone", you deployed a "New version", and the URL ends in /exec.';
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -62,8 +85,7 @@ export default async function handler(req, res) {
     } catch {
       return res.status(502).json({
         ok: false,
-        error:
-          'Google Apps Script returned a non-JSON response. Make sure "Who has access" is set to "Anyone" and the deployment URL ends in /exec.',
+        error: diagnoseNonJsonHtml(text, upstream.url),
       });
     }
 
