@@ -2,6 +2,14 @@ export type ActiveTab = 'daily' | 'reservations' | 'logistics';
 
 export type StopKind = 'activity' | 'lunch' | 'dinner' | 'event' | 'provisions' | 'spirits' | 'transit';
 
+export interface DriveLeg {
+  leaveBy?: string;
+  leaveFrom?: string;
+  duration: string;
+  note?: string;
+  isTimeSensitive?: boolean;
+}
+
 export interface DayStop {
   id: string;
   kind: StopKind;
@@ -19,15 +27,18 @@ export interface DayStop {
   completed?: boolean;
   userNotes?: string;
   isCustom?: boolean;
+  driveFromPrev?: DriveLeg;
 }
 
 export interface TripDay {
   dayNumber: number;
   date: string; // YYYY-MM-DD
   title: string;
+  leaveBaseBy?: string;
   driveSummary: string;
   festivalWarning?: string;
   stops: DayStop[];
+  returnLeg?: DriveLeg;
 }
 
 export type WindowPhase = 'booked' | 'open_now' | 'jan_2027' | 'feb_2027' | 'flexible';

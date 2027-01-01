@@ -5,8 +5,10 @@ import {
   ArrowUp,
   Car,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
   Copy,
   Edit3,
@@ -87,6 +89,7 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
   onCopyText,
 }) => {
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showFullDriveSummary, setShowFullDriveSummary] = useState(false);
   const [editingNoteStopId, setEditingNoteStopId] = useState<string | null>(null);
   const [draftNote, setDraftNote] = useState('');
 
@@ -121,6 +124,7 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
   useEffect(() => {
     const el = document.getElementById(`mobile-day-${activeDay.dayNumber}`);
     el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    setShowFullDriveSummary(false);
   }, [activeDay.dayNumber]);
 
   const dayMeta = formatDayHeading(activeDay.date);
@@ -144,7 +148,10 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
   };
 
   const openEditStopModal = (stop: DayStop) => {
-    setEditingStop({ ...stop });
+    setEditingStop({
+      ...stop,
+      driveFromPrev: stop.driveFromPrev ? { ...stop.driveFromPrev } : undefined,
+    });
     setEditTargetDay(activeDay.dayNumber);
     setSyncResDate(true);
     setConfirmDeleteStop(false);
@@ -177,6 +184,18 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
     e.preventDefault();
     if (!editingStop || !editingStop.title.trim()) return;
     const loc = editingStop.locationLabel.trim() || 'Cotswolds, United Kingdom';
+    const rawDrive = editingStop.driveFromPrev;
+    const cleanedDrive =
+      rawDrive && (rawDrive.duration.trim() || rawDrive.leaveBy?.trim() || rawDrive.note?.trim())
+        ? {
+            leaveFrom: rawDrive.leaveFrom?.trim() || undefined,
+            leaveBy: rawDrive.leaveBy?.trim() || undefined,
+            duration: rawDrive.duration.trim() || 'Drive leg',
+            note: rawDrive.note?.trim() || undefined,
+            isTimeSensitive: Boolean(rawDrive.isTimeSensitive),
+          }
+        : undefined;
+
     const cleaned: DayStop = {
       ...editingStop,
       title: editingStop.title.trim(),
@@ -190,6 +209,7 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
       phone: editingStop.phone?.trim() || undefined,
       website: editingStop.website?.trim() || undefined,
       userNotes: editingStop.userNotes?.trim() || undefined,
+      driveFromPrev: cleanedDrive,
     };
     onSaveStop(activeDay.dayNumber, editTargetDay, cleaned, syncResDate);
     setEditingStop(null);
@@ -324,16 +344,37 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
               </div>
             )}
 
-            <div className="drive-banner">
-              <Car size={17} style={{ flexShrink: 0, marginTop: 2, color: 'var(--forest)' }} />
-              <div>
-                <strong style={{ color: 'var(--ink-primary)' }}>Drive Times & Traffic: </strong>
-                {activeDay.driveSummary}
+            {activeDay.leaveBaseBy ? (
+              <div className="leave-base-bar">
+                <div className="leave-base-pill">
+                  <Car size={16} />
+                  <span>Leave Base</span>
+                  <span className="leave-base-time">{activeDay.leaveBaseBy}</span>
+                </div>
+                <button
+                  type="button"
+                  className="drive-summary-toggle"
+                  onClick={() => setShowFullDriveSummary((v) => !v)}
+                  aria-expanded={showFullDriveSummary}
+                >
+                  <span>{showFullDriveSummary ? 'Hide full overview' : 'Full drive overview'}</span>
+                  {showFullDriveSummary ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
               </div>
-            </div>
+            ) : null}
+
+            {(showFullDriveSummary || !activeDay.leaveBaseBy) && (
+              <div className="drive-banner">
+                <Car size={17} style={{ flexShrink: 0, marginTop: 2, color: 'var(--forest)' }} />
+                <div>
+                  <strong style={{ color: 'var(--ink-primary)' }}>Drive Times &amp; Traffic: </strong>
+                  {activeDay.driveSummary}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Ordered Stops Stack */}
+          {/* Ordered Stops Stack with Inline Drive Leg Connectors */}
           <div className="stops-stack">
             {activeDay.stops.map((stop, index) => {
               const kindMeta = STOP_KIND_META[stop.kind];
@@ -344,13 +385,39 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
               const isEditingNote = editingNoteStopId === stop.id;
               const isFirst = index === 0;
               const isLast = index === activeDay.stops.length - 1;
+              const leg = stop.driveFromPrev;
 
               return (
-                <article
-                  key={stop.id}
-                  id={`stop-card-${stop.id}`}
-                  className={`stop-card ${stop.completed ? 'completed' : ''}`}
-                >
+                <div key={stop.id} className="stop-timeline-item">
+                  {leg ? (
+                    <div className="drive-leg-row">
+                      <div className="drive-leg-stem" aria-hidden="true" />
+                      <div className={`drive-leg-card ${leg.isTimeSensitive ? 'is-urgent' : ''}`}>
+                        {leg.isTimeSensitive ? (
+                          <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                        ) : (
+                          <Car size={15} style={{ flexShrink: 0, color: 'var(--forest)' }} />
+                        )}
+                        {leg.leaveBy && (
+                          <span className="drive-leg-leave">
+                            <span>
+                              {leg.leaveFrom ? `Leave ${leg.leaveFrom}` : 'Leave'} by
+                            </span>
+                            <span className="drive-leg-time-chip">{leg.leaveBy}</span>
+                          </span>
+                        )}
+                        <span className="drive-leg-duration">{leg.duration}</span>
+                        {leg.note && <span className="drive-leg-note">· {leg.note}</span>}
+                      </div>
+                    </div>
+                  ) : (
+                    index > 0 && <div style={{ height: 12 }} />
+                  )}
+
+                  <article
+                    id={`stop-card-${stop.id}`}
+                    className={`stop-card ${stop.completed ? 'completed' : ''}`}
+                  >
                   <div className="stop-card-head">
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div className="stop-meta-row">
@@ -572,13 +639,47 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                       <span>Edit / Move</span>
                     </button>
                   </div>
-                </article>
+                  </article>
+                </div>
               );
             })}
 
             {activeDay.stops.length === 0 && (
               <div className="card card-padded" style={{ textAlign: 'center', color: 'var(--ink-muted)' }}>
                 No stops scheduled on Day {activeDay.dayNumber} yet. Tap <strong>Add Stop</strong> above to add one.
+              </div>
+            )}
+
+            {activeDay.returnLeg && (
+              <div className={`return-leg-card ${activeDay.returnLeg.isTimeSensitive ? 'is-urgent' : ''}`}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, flex: '1 1 220px' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, fontSize: '0.86rem', fontWeight: 700 }}>
+                    {activeDay.returnLeg.isTimeSensitive ? (
+                      <AlertTriangle size={15} />
+                    ) : (
+                      <Home size={15} color="var(--forest)" />
+                    )}
+                    <span>Return to Base</span>
+                    {activeDay.returnLeg.leaveBy && (
+                      <span className="drive-leg-time-chip">
+                        Leave by {activeDay.returnLeg.leaveBy}
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: '0.83rem' }}>
+                    <strong>{activeDay.returnLeg.duration}</strong>
+                    {activeDay.returnLeg.note ? ` · ${activeDay.returnLeg.note}` : ''}
+                  </div>
+                </div>
+                <a
+                  href={homeNavUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-maps btn-sm"
+                >
+                  <Navigation size={13} />
+                  <span>Drive Home</span>
+                </a>
               </div>
             )}
           </div>
@@ -929,6 +1030,95 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({
                   placeholder="Parking tips, table request, reminders..."
                 />
               </label>
+
+              {/* Editable Drive Leg to This Stop */}
+              <div
+                style={{
+                  padding: 12,
+                  borderRadius: 11,
+                  background: 'var(--surface-muted)',
+                  border: '1px solid var(--border-stone)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
+                }}
+              >
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--forest)' }}>
+                  Drive Leg to This Stop (Shown Above Card)
+                </div>
+                <div className="field-grid two-col">
+                  <label className="field-group">
+                    <span className="field-label">Leave By Time</span>
+                    <input
+                      className="input"
+                      value={editingStop.driveFromPrev?.leaveBy || ''}
+                      onChange={(e) =>
+                        setEditingStop({
+                          ...editingStop,
+                          driveFromPrev: {
+                            duration: editingStop.driveFromPrev?.duration || '',
+                            ...editingStop.driveFromPrev,
+                            leaveBy: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder="e.g. 12:15 PM"
+                    />
+                  </label>
+                  <label className="field-group">
+                    <span className="field-label">Drive Time &amp; Route</span>
+                    <input
+                      className="input"
+                      value={editingStop.driveFromPrev?.duration || ''}
+                      onChange={(e) =>
+                        setEditingStop({
+                          ...editingStop,
+                          driveFromPrev: {
+                            ...editingStop.driveFromPrev,
+                            duration: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder="e.g. ~30 mins NE via B4437"
+                    />
+                  </label>
+                </div>
+                <label className="field-group">
+                  <span className="field-label">Drive / Closing-Time Note</span>
+                  <input
+                    className="input"
+                    value={editingStop.driveFromPrev?.note || ''}
+                    onChange={(e) =>
+                      setEditingStop({
+                        ...editingStop,
+                        driveFromPrev: {
+                          duration: editingStop.driveFromPrev?.duration || '',
+                          ...editingStop.driveFromPrev,
+                          note: e.target.value,
+                        },
+                      })
+                    }
+                    placeholder="e.g. Closes at 5:00 PM — leave by 3:15 PM"
+                  />
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', fontWeight: 600 }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(editingStop.driveFromPrev?.isTimeSensitive)}
+                    onChange={(e) =>
+                      setEditingStop({
+                        ...editingStop,
+                        driveFromPrev: {
+                          duration: editingStop.driveFromPrev?.duration || '',
+                          ...editingStop.driveFromPrev,
+                          isTimeSensitive: e.target.checked,
+                        },
+                      })
+                    }
+                  />
+                  Highlight in warm amber (closing time or tight turnaround)
+                </label>
+              </div>
 
               <div
                 style={{

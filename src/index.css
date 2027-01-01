@@ -763,12 +763,164 @@ a {
   color: #6b3f0e;
 }
 
-/* Stop Card */
+.leave-base-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--forest-soft);
+  border: 1px solid var(--forest-border);
+}
+
+.leave-base-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--forest);
+}
+
+.leave-base-time {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--forest);
+  color: #fffdf8;
+  padding: 2px 9px;
+  border-radius: 7px;
+}
+
+.drive-summary-toggle {
+  border: none;
+  background: transparent;
+  color: var(--forest);
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 7px;
+}
+
+.drive-summary-toggle:hover {
+  background: rgba(30, 67, 53, 0.08);
+}
+
+/* Stop Card & Inline Drive Leg Timeline */
 .stops-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 16px;
+  gap: 0;
+  margin-top: 14px;
+}
+
+.stop-timeline-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.drive-leg-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 8px 0 8px 10px;
+}
+
+.drive-leg-stem {
+  width: 2px;
+  background: var(--border-stone);
+  border-radius: 2px;
+  margin: -4px 4px;
+  flex-shrink: 0;
+}
+
+.drive-leg-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-stone);
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+}
+
+.drive-leg-card.is-urgent {
+  background: var(--honey-soft);
+  border-color: var(--honey-border);
+  color: #6b3f0e;
+}
+
+.drive-leg-leave {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.drive-leg-card.is-urgent .drive-leg-leave {
+  color: #7c4209;
+}
+
+.drive-leg-time-chip {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-stone);
+  color: var(--forest);
+}
+
+.drive-leg-card.is-urgent .drive-leg-time-chip {
+  background: #9f5a12;
+  border-color: #9f5a12;
+  color: #fffdf8;
+}
+
+.drive-leg-duration {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.drive-leg-card.is-urgent .drive-leg-duration {
+  color: #6b3f0e;
+}
+
+.drive-leg-note {
+  font-size: 0.8rem;
+  opacity: 0.92;
+}
+
+.return-leg-card {
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-stone);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.return-leg-card.is-urgent {
+  background: var(--honey-soft);
+  border-color: var(--honey-border);
+  color: #6b3f0e;
 }
 
 .stop-card {

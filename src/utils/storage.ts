@@ -127,6 +127,43 @@ export function migrateTripState(state: TripState): TripState {
     });
   }
 
+  // v3 -> v4 surgical hydration: attach Leave Base targets, inline Drive Legs, and Return Legs
+  // without altering stop order, custom stops, reservations, flights, car rentals, or cottage codes.
+  if (currentVersion < 4) {
+    const seedDayByDate = new Map(seed.days.map((d) => [d.date, d]));
+    const seedDriveByStopId = new Map<string, (typeof seed.days)[number]['stops'][number]['driveFromPrev']>();
+    const seedDriveByResId = new Map<string, (typeof seed.days)[number]['stops'][number]['driveFromPrev']>();
+
+    for (const d of seed.days) {
+      for (const s of d.stops) {
+        if (s.driveFromPrev) {
+          seedDriveByStopId.set(s.id, s.driveFromPrev);
+          if (s.reservationId) {
+            seedDriveByResId.set(s.reservationId, s.driveFromPrev);
+          }
+        }
+      }
+    }
+
+    nextDays = nextDays.map((existingDay) => {
+      const seedDay = seedDayByDate.get(existingDay.date);
+      if (!seedDay) return existingDay;
+      return {
+        ...existingDay,
+        leaveBaseBy: existingDay.leaveBaseBy || seedDay.leaveBaseBy,
+        driveSummary: seedDay.driveSummary,
+        returnLeg: existingDay.returnLeg || seedDay.returnLeg,
+        stops: existingDay.stops.map((s) => {
+          if (s.driveFromPrev) return s;
+          const driveLeg =
+            seedDriveByStopId.get(s.id) ||
+            (s.reservationId ? seedDriveByResId.get(s.reservationId) : undefined);
+          return driveLeg ? { ...s, driveFromPrev: driveLeg } : s;
+        }),
+      };
+    });
+  }
+
   return {
     ...state,
     version: DATA_VERSION,

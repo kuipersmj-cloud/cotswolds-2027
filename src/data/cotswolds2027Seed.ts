@@ -1,7 +1,7 @@
 import type { TripState } from '../types/trip';
 import { HOME_BASE_ADDRESS } from '../utils/maps';
 
-export const DATA_VERSION = 3;
+export const DATA_VERSION = 4;
 
 export function createInitialTripState(): TripState {
   const now = new Date().toISOString();
@@ -547,8 +547,9 @@ export function createInitialTripState(): TripState {
         dayNumber: 1,
         date: '2027-03-06',
         title: 'Arrival & Riverside Grandeur',
+        leaveBaseBy: '8:50–9:00 AM (from LHR)',
         driveSummary:
-          '~45 mins from Heathrow to Hampton Court; ~1 hr 15 mins from Hampton Court to Minster Lovell. Smooth weekend driving into Oxfordshire before dark.',
+          'Heathrow → Hampton Court: ~25–35 mins via A308/M25 (leave LHR by 8:50–9:00 AM after 8:30 AM car pickup). The Mitre → Base via Millets, Eynsham & Oxford Wine Co.: ~2 hrs 25 mins total driving + ~15–20 mins/stop (leave The Mitre by 2:30 PM to beat 5:30 PM Sat closings).',
         stops: [
           {
             id: 'd1_hampton',
@@ -564,6 +565,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 333 320 6000',
             website: 'https://hrp.org.uk/hampton-court-palace',
             reservationId: 'res_hampton_court',
+            driveFromPrev: {
+              leaveFrom: 'Heathrow',
+              leaveBy: '8:50–9:00 AM',
+              duration: '~25–35 mins via A308/M25',
+              note: 'After 8:30 AM car pickup for 10:00 AM entry',
+            },
           },
           {
             id: 'd1_mitre',
@@ -578,6 +585,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 20 8979 9988',
             website: 'https://mitrehamptoncourt.com',
             reservationId: 'res_1665_mitre',
+            driveFromPrev: {
+              leaveFrom: 'Hampton Court',
+              leaveBy: '12:20 PM',
+              duration: 'Across the street (~2-min walk)',
+              note: 'For 12:30 PM lunch',
+            },
           },
           {
             id: 'd1_millets',
@@ -589,6 +602,13 @@ export function createInitialTripState(): TripState {
             description:
               'Hit Millets first coming off the M40 onto the A415 west for fresh bread, local cheeses, charcuterie, and snacks for your first few evenings.',
             hoursNote: 'Closes at 5:30 PM on Saturdays.',
+            driveFromPrev: {
+              leaveFrom: 'The Mitre',
+              leaveBy: '2:30 PM',
+              duration: '~1 hr 15 mins W via M40/A415',
+              note: 'Closes 5:30 PM Sat — allow ~15–20 mins/stop to reach Oxford Wine Co. before 5:30 PM too',
+              isTimeSensitive: true,
+            },
           },
           {
             id: 'd1_eynsham',
@@ -600,6 +620,11 @@ export function createInitialTripState(): TripState {
             description:
               'Heading north from Frilford up the B4449/A40 brings you right to this boutique wine and spirits merchant for artisan beers, vintages, and small-batch or single-cask whiskies.',
             hoursNote: 'Open daily 10:00 AM – 8:00 PM',
+            driveFromPrev: {
+              leaveFrom: 'Millets Farm Shop',
+              duration: '~20 mins N via B4449/A40',
+              note: 'Open daily until 8:00 PM',
+            },
           },
           {
             id: 'd1_oxford_wine',
@@ -611,15 +636,28 @@ export function createInitialTripState(): TripState {
             description:
               'Continuing west on the A40 toward Minster Lovell takes you past this expansive warehouse outpost with on-site parking for premium single malts, classic regional whiskies, and rare specialty bottlings before the final ~10-minute hop to base.',
             hoursNote: 'Open Sat 9:00 AM – 5:30 PM (Closed Sundays)',
+            driveFromPrev: {
+              leaveFrom: 'Eynsham Cellars',
+              leaveBy: '5:00 PM',
+              duration: '~15 mins W via A40',
+              note: 'Closes at 5:30 PM Saturday (closed Sundays!)',
+              isTimeSensitive: true,
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Oxford Wine Co.',
+          duration: '~10 mins W to Base',
+          note: '~2 hrs 25 mins total afternoon driving from The Mitre; arrive at cottage before dark',
+        },
       },
       {
         dayNumber: 2,
         date: '2027-03-07',
         title: 'Baroque Splendor & Masterclass Roast',
+        leaveBaseBy: '9:45 AM',
         driveSummary:
-          'Minster Lovell → Blenheim Palace: 20 mins · Blenheim → Langford: 30 mins SW · Langford → Minster Lovell: 15 mins. Light Sunday rural traffic.',
+          'Base → Blenheim: ~35 mins via A40/A4095 (leave by 9:45 AM). Blenheim → The Bell Inn (Langford): ~40 mins SW via A40 (leave by 12:20 PM). Langford → Base: ~25 mins via B4477 (+5 mins to Bampton Deli). Light Sunday rural traffic.',
         stops: [
           {
             id: 'd2_blenheim',
@@ -635,6 +673,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1993 810530',
             website: 'https://blenheimpalace.com',
             reservationId: 'res_blenheim',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '9:45 AM',
+              duration: '~35 mins via A40/A4095',
+              note: 'for 10:30 AM timed entry',
+            },
           },
           {
             id: 'd2_bell',
@@ -649,6 +693,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1367 860249',
             website: 'https://thebelllangford.com',
             reservationId: 'res_bell_inn',
+            driveFromPrev: {
+              leaveFrom: 'Blenheim',
+              leaveBy: '12:20 PM',
+              duration: '~40 mins SW via A40',
+              note: 'for 1:15 PM Sunday roast',
+            },
           },
           {
             id: 'd2_bampton',
@@ -659,15 +709,26 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Bampton, Oxfordshire, United Kingdom',
             description:
               'Pick up hand-crafted savory pies, locally cured meats, and fresh cream for a cozy evening by the cottage fire.',
+            driveFromPrev: {
+              leaveFrom: 'The Bell Inn',
+              duration: '~5 mins E',
+              note: 'Check Sunday afternoon hours',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Langford / Bampton',
+          duration: '~25 mins NE via B4477',
+          note: 'Light Sunday rural traffic',
+        },
       },
       {
         dayNumber: 3,
         date: '2027-03-08',
         title: 'Medieval Wool Towns & Open-Fire Dining',
+        leaveBaseBy: '~10:00 AM',
         driveSummary:
-          'Minster Lovell → Burford: 10 mins · Burford → Charlbury: 20 mins NE · Charlbury → Minster Lovell: 15 mins. Quiet rural roads.',
+          'Base → Burford: ~15–20 mins via A40 (leave around 10:00 AM). Burford → The Bull (Charlbury): ~30 mins NE via B4437 (leave Burford by 12:15 PM for 1:00 PM lunch). Charlbury → Base: ~20–25 mins via B4022. Quiet rural roads.',
         stops: [
           {
             id: 'd3_burford_church',
@@ -679,6 +740,11 @@ export function createInitialTripState(): TripState {
             description:
               'Explore historic Burford, visit St. John the Baptist Wool Church, and browse the antique shops along the iconic High Street.',
             physicalNote: 'Burford High Street has a moderate slope; the Church is flat.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '~10:00 AM',
+              duration: '~15–20 mins W via A40',
+            },
           },
           {
             id: 'd3_burford_garden',
@@ -690,6 +756,10 @@ export function createInitialTripState(): TripState {
             description:
               'Explore the extensive covered interior glasshouses and pick up gourmet provisions from the food hall.',
             physicalNote: 'Completely flat covered indoor paths.',
+            driveFromPrev: {
+              leaveFrom: 'Burford High St',
+              duration: '~5 mins S on Shilton Rd',
+            },
           },
           {
             id: 'd3_bull',
@@ -704,6 +774,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1608 810689',
             website: 'https://thebullcharlbury.com',
             reservationId: 'res_bull_charlbury',
+            driveFromPrev: {
+              leaveFrom: 'Burford',
+              leaveBy: '12:15 PM',
+              duration: '~30 mins NE via B4437',
+              note: 'for 1:00 PM lunch',
+            },
           },
           {
             id: 'd3_castle_butcher',
@@ -714,15 +790,25 @@ export function createInitialTripState(): TripState {
             mapQuery: 'W J Castle Butchers, High Street, Burford, United Kingdom',
             description:
               'Stop for traditional meat-and-potato pies to pair with gourmet items from Burford Garden Company.',
+            driveFromPrev: {
+              leaveFrom: 'Burford High St',
+              duration: 'Grab pies in Burford before leaving at 12:15 PM (or on return)',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Charlbury',
+          duration: '~20–25 mins S via B4022',
+          note: 'Quiet rural roads',
+        },
       },
       {
         dayNumber: 4,
         date: '2027-03-09',
         title: 'Monoliths, Steam & Country Tavern Comfort',
+        leaveBaseBy: '9:15 AM',
         driveSummary:
-          'Minster Lovell → Rollright Stones: 30 mins N · Stones → Hook Norton: 10 mins E · Hook Norton → Clanfield: 35 mins S · Clanfield → Minster Lovell: 12 mins.',
+          'Base → Hook Norton via Rollright Stones: ~45–50 mins total driving (leave base by 9:15 AM for 15-min Stones stop + 10:30 AM tour). Hook Norton → The Mason’s Arms (Clanfield): ~1 hr 5 mins S via A4095/A361 (tour ends ~11:45 AM; leave immediately by 11:50 AM). Clanfield → Base: ~25–30 mins via A4095.',
         stops: [
           {
             id: 'd4_rollright',
@@ -731,8 +817,14 @@ export function createInitialTripState(): TripState {
             subtitle: 'Ancient Stone Circle',
             locationLabel: 'Little Rollright, Chipping Norton',
             mapQuery: 'The Rollright Stones, Rollright Road, Chipping Norton, United Kingdom',
-            description: 'Brief morning stop at the ancient megalithic stone circle along the ridge.',
+            description: 'Brief morning stop (~15 mins) at the ancient megalithic stone circle along the ridge.',
             physicalNote: 'Flat ridge walk.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '9:15 AM',
+              duration: '~35 mins N',
+              note: '15-min Stones stop before 10:30 AM brewery tour',
+            },
           },
           {
             id: 'd4_hook_norton',
@@ -748,6 +840,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1608 730384',
             website: 'https://hooky.co.uk',
             reservationId: 'res_hook_norton',
+            driveFromPrev: {
+              leaveFrom: 'Rollright Stones',
+              leaveBy: '10:05 AM',
+              duration: '~10–15 mins E',
+              note: '~45–50 mins total driving from base for 10:30 AM tour',
+            },
           },
           {
             id: 'd4_masons',
@@ -762,6 +860,13 @@ export function createInitialTripState(): TripState {
             phone: '+44 1367 810223',
             website: 'https://masonsarmsclanfield.co.uk',
             reservationId: 'res_masons_arms',
+            driveFromPrev: {
+              leaveFrom: 'Hook Norton',
+              leaveBy: '11:50 AM',
+              duration: '~1 hr 5 mins S via A4095/A361',
+              note: 'Tight turnaround — tour ends ~11:45 AM; depart immediately for 1:00 PM lunch',
+              isTimeSensitive: true,
+            },
           },
           {
             id: 'd4_provisions',
@@ -772,15 +877,24 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Hook Norton Brewery Shop, Brewery Lane, Hook Norton, United Kingdom',
             description:
               'Collect small-batch cask ales, local ciders, and cheeses at the brewery shop, or swing past Bampton Deli on the return south.',
+            driveFromPrev: {
+              leaveFrom: 'Brewery / Clanfield',
+              duration: 'Quick grab at Brewery Shop or Bampton Deli on return',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Clanfield',
+          duration: '~25–30 mins N via A4095',
+        },
       },
       {
         dayNumber: 5,
         date: '2027-03-10',
         title: 'Organic Estate Luxury & Historic Pubs',
+        leaveBaseBy: '~10:15 AM',
         driveSummary:
-          'Minster Lovell → Daylesford: 25 mins N · Daylesford → Wootton: 25 mins SE · Wootton → Minster Lovell: 20 mins.',
+          'Base → Daylesford Organic: ~30 mins N (leave around 10:15 AM). Daylesford → The Killingworth Castle (Wootton): ~45 mins SE via B4437 (leave Daylesford by 12:05 PM for 1:00 PM lunch). Wootton → Base: ~35 mins SW via B4022.',
         stops: [
           {
             id: 'd5_daylesford',
@@ -792,6 +906,12 @@ export function createInitialTripState(): TripState {
             description:
               'Unhurried morning browse through the glasshouse garden stores, homeware barns, and artisan creamery — plus stock up at the Farm Shop for organic cheeses, fresh sourdough, estate meats, and prepared gourmet suppers.',
             physicalNote: 'Completely flat, wide paved barn pathways.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '~10:15 AM',
+              duration: '~30 mins N',
+              note: 'Grab Farm Shop items before leaving (or loop back on return)',
+            },
           },
           {
             id: 'd5_killingworth',
@@ -806,15 +926,26 @@ export function createInitialTripState(): TripState {
             phone: '+44 1993 811401',
             website: 'https://thekillingworthcastle.com',
             reservationId: 'res_killingworth',
+            driveFromPrev: {
+              leaveFrom: 'Daylesford',
+              leaveBy: '12:05 PM',
+              duration: '~45 mins SE via B4437',
+              note: 'for 1:00 PM lunch',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Wootton',
+          duration: '~35 mins SW via B4022',
+        },
       },
       {
         dayNumber: 6,
         date: '2027-03-11',
         title: 'Norman Abbey & Wiltshire Gastropub',
+        leaveBaseBy: '9:30 AM',
         driveSummary:
-          'Minster Lovell → Malmesbury: 50 mins SW · Malmesbury → Minster Lovell: 50 mins NE via A429/A361. Smooth weekday rural driving.',
+          'Base → Malmesbury Abbey: ~1 hr 15 mins SW via A429 (leave by 9:30 AM for 10:45 AM arrival). Malmesbury Abbey → The Potting Shed (Crudwell): ~10 mins N (leave by 12:10 PM). Crudwell → Base: ~1 hr 5 mins NE via B4425/A40 (or A361 via Coleshill Organics). Smooth weekday rural driving.',
         stops: [
           {
             id: 'd6_malmesbury',
@@ -826,6 +957,12 @@ export function createInitialTripState(): TripState {
             description:
               'Morning drive southwest to Malmesbury Abbey. Marvel at the soaring 12th-century Norman stonework, Romanesque arches, and historic tomb of King Athelstan.',
             physicalNote: 'Flat, dry interior flagstones.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '9:30 AM',
+              duration: '~1 hr 15 mins SW via A429',
+              note: 'for 10:45 AM arrival (~1 hr 15 min visit)',
+            },
           },
           {
             id: 'd6_potting_shed',
@@ -841,6 +978,13 @@ export function createInitialTripState(): TripState {
             phone: '+44 1666 577833',
             website: 'https://thepottingshedpub.com',
             reservationId: 'res_potting_shed',
+            driveFromPrev: {
+              leaveFrom: 'Malmesbury Abbey',
+              leaveBy: '12:10 PM',
+              duration: '~10 mins N',
+              note: 'Thu lunch service closes at 2:30 PM',
+              isTimeSensitive: true,
+            },
           },
           {
             id: 'd6_coleshill',
@@ -851,15 +995,25 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Coleshill Organics, Clockhouse Walled Garden, Coleshill, Swindon, United Kingdom',
             description:
               'Stop at Coleshill Organics near Highworth on the A361 return route or Bampton Village Butchers & Deli for fresh local produce, savory pies, and treats.',
+            driveFromPrev: {
+              leaveFrom: 'Crudwell',
+              duration: '~35 mins NE on A361 return route',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Crudwell',
+          duration: '~1 hr 5 mins NE via B4425/A40 (or A361 via Coleshill)',
+          note: 'Smooth weekday rural driving',
+        },
       },
       {
         dayNumber: 7,
         date: '2027-03-12',
         title: 'Regency Elegance & Precision Gastronomy',
+        leaveBaseBy: '9:15 AM',
         driveSummary:
-          'Minster Lovell → Cheltenham: 45 mins W · Cheltenham → Upton Smokery: 35 mins E · Upton → Minster Lovell: 10 mins.',
+          'Base → Holst House (Cheltenham): ~1 hr 5 mins W via A40 (leave by 9:15 AM for 10:20 AM arrival; Pump Room ~5 mins, Lumière ~10 mins — leave Pump Room by 12:05 PM). Lumière → Base: ~1 hr 15 mins E via A40 (leave Cheltenham by 3:15 PM to beat Upton Smokery 5:00 PM closing).',
         stops: [
           {
             id: 'd7_holst',
@@ -870,6 +1024,12 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Holst Victorian House, 4 Clarence Road, Cheltenham, United Kingdom',
             description: 'Tour the indoor Victorian birthplace of composer Gustav Holst in Cheltenham Spa.',
             physicalNote: 'Historic house features standard domestic stairs.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '9:15 AM',
+              duration: '~1 hr 5 mins W via A40',
+              note: 'for 10:20 AM arrival',
+            },
           },
           {
             id: 'd7_pittville',
@@ -880,6 +1040,10 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Pittville Pump Room, East Approach Drive, Cheltenham, United Kingdom',
             description: 'Admire the grand neoclassical Regency architecture and domed spa hall.',
             physicalNote: 'Pump Room interior is flat.',
+            driveFromPrev: {
+              leaveFrom: 'Holst House',
+              duration: '~5 mins N',
+            },
           },
           {
             id: 'd7_lumiere',
@@ -894,6 +1058,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1242 222200',
             website: 'https://lumiere.cc',
             reservationId: 'res_lumiere',
+            driveFromPrev: {
+              leaveFrom: 'Pittville Pump Room',
+              leaveBy: '12:05 PM',
+              duration: '~10 mins S',
+              note: 'for 12:30 PM Michelin lunch',
+            },
           },
           {
             id: 'd7_john_gordons',
@@ -905,6 +1075,10 @@ export function createInitialTripState(): TripState {
             description:
               'Artisanal wine & spirits purveyor with a specialized whisky tasting room. Expansive wall of Scotch, global expressions, and rare independent releases — taste curations onsite prior to buying bottles (or revisit Saturday before the concert).',
             hoursNote: 'Fri 9:30 AM, Sat 9:00 AM, Mon–Thu 10:00 AM, Sun 12:00 PM into late evening',
+            driveFromPrev: {
+              leaveFrom: 'Lumière',
+              duration: '~8-min walk to Montpellier Arcade',
+            },
           },
           {
             id: 'd7_upton',
@@ -915,16 +1089,29 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Upton Smokery, Burford Road, Upton, Burford, United Kingdom',
             description:
               'Located directly on the A40 near Burford. Pick up hot-smoked trout, smoked duck breast, artisanal seasonings, and cured meats before 5:00 PM.',
-            hoursNote: 'Closes at 5:00 PM — leave Cheltenham by ~4:00 PM to make it comfortably.',
+            hoursNote: 'Closes at 5:00 PM — leave Cheltenham by 3:15 PM to make it comfortably.',
+            driveFromPrev: {
+              leaveFrom: 'Cheltenham',
+              leaveBy: '3:15 PM',
+              duration: '~1 hr E via A40',
+              note: 'Closes at 5:00 PM — leave Cheltenham by 3:15 PM to beat closing!',
+              isTimeSensitive: true,
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Upton Smokery',
+          duration: '~10 mins E to Base',
+          note: '~1 hr 15 mins total from Lumière to base via A40',
+        },
       },
       {
         dayNumber: 8,
         date: '2027-03-13',
         title: 'Saxon Heritage, Michelin-Starred Game & Symphony No. 9',
+        leaveBaseBy: '9:15 AM',
         driveSummary:
-          'Minster Lovell → Winchcombe: 40 mins NW · Winchcombe → Whatcote: 35 mins NE · Whatcote → Cheltenham: 45 mins SW · Cheltenham → Minster Lovell: 45 mins E (post-concert night drive strictly on major A-roads).',
+          'Base → Winchcombe: ~1 hr 5 mins NW via A40/B4068 (leave by 9:15 AM). Winchcombe → The Royal Oak (Whatcote): ~1 hr 5 mins NE via B4632 (leave by 11:15 AM). Whatcote → Cheltenham: ~1 hr 15 mins SW via A46 (leave 3:30–4:00 PM). Cheltenham → Base: ~1 hr 15 mins E via A40 (~9:45–10:00 PM post-concert).',
         stops: [
           {
             id: 'd8_winchcombe',
@@ -936,6 +1123,12 @@ export function createInitialTripState(): TripState {
             description:
               "Morning drive northwest to Winchcombe. Explore historic St. Peter's Church, famous for its 40 medieval grotesque gargoyles and historic altar cloth.",
             physicalNote: 'Flat stone interior pathways.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '9:15 AM',
+              duration: '~1 hr 5 mins NW via A40/B4068',
+              note: 'for 10:20 AM arrival (~50-min visit)',
+            },
           },
           {
             id: 'd8_royal_oak',
@@ -951,16 +1144,29 @@ export function createInitialTripState(): TripState {
             phone: '+44 1295 688100',
             website: 'https://theroyaloakwhatcote.co.uk',
             reservationId: 'res_royal_oak',
+            driveFromPrev: {
+              leaveFrom: 'Winchcombe',
+              leaveBy: '11:15 AM',
+              duration: '~1 hr 5 mins NE via B4632',
+              note: 'Sat lunch seating window 12:30–1:30 PM — allow full hour+ drive!',
+              isTimeSensitive: true,
+            },
           },
           {
             id: 'd8_white_company',
             kind: 'activity',
             title: 'The White Company & Light Tea',
-            subtitle: 'Late Afternoon in Cheltenham (~45 mins SW)',
+            subtitle: 'Late Afternoon in Cheltenham (~1 hr 15 mins SW)',
             locationLabel: '84 The Promenade, Cheltenham',
             mapQuery: 'The White Company, 84 The Promenade, Cheltenham, United Kingdom',
             description:
-              'Drive south into Cheltenham (~45 mins) for a late-afternoon browse at The White Company, optional stop at John Gordons, and a light tea before the concert.',
+              'Drive south into Cheltenham for a late-afternoon browse at The White Company, optional stop at John Gordons, and a light tea before the concert.',
+            driveFromPrev: {
+              leaveFrom: 'Whatcote',
+              leaveBy: '3:30–4:00 PM',
+              duration: '~1 hr 15 mins SW via A46',
+              note: 'Allows browsing & light tea before 7:30 PM concert',
+            },
           },
           {
             id: 'd8_beethoven',
@@ -975,15 +1181,28 @@ export function createInitialTripState(): TripState {
             phone: '+44 1242 528764',
             website: 'https://cheltenhamtownhall.org.uk',
             reservationId: 'res_beethoven',
+            driveFromPrev: {
+              leaveFrom: 'The Promenade',
+              leaveBy: '7:00 PM',
+              duration: '~5-min walk to Imperial Square',
+              note: '7:30 PM curtain · Seat LL7',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Cheltenham Town Hall',
+          leaveBy: '~9:45–10:00 PM',
+          duration: '~1 hr 15 mins E via A40',
+          note: 'Post-concert straight A-road drive back to base',
+        },
       },
       {
         dayNumber: 9,
         date: '2027-03-14',
         title: 'Wiltshire Abbey & Fireplace Sunday Roast',
+        leaveBaseBy: '8:45 AM',
         driveSummary:
-          'Minster Lovell → Lacock: 1 hr 10 mins SW · Lacock → Minster Lovell: 1 hr 10 mins NE. Smooth Sunday driving along main routes.',
+          'Base → Lacock Abbey: ~1 hr 35 mins SW via A361/M4 (leave by 8:45 AM for 10:30 AM entry). Abbey → Sign of the Angel: ~2 mins drive / 5-min walk (leave by 12:55 PM). Lacock → Base: ~1 hr 30 mins NE via M4/A361 (leave by 3:30 PM to return in full daylight).',
         stops: [
           {
             id: 'd9_lacock_abbey',
@@ -999,6 +1218,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1249 730459',
             website: 'https://nationaltrust.org.uk/lacock',
             reservationId: 'res_lacock',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '8:45 AM',
+              duration: '~1 hr 35 mins SW via A361/M4',
+              note: 'for 10:30 AM entry',
+            },
           },
           {
             id: 'd9_sign_angel',
@@ -1013,6 +1238,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1249 730230',
             website: 'https://signoftheangel.co.uk',
             reservationId: 'res_sign_angel',
+            driveFromPrev: {
+              leaveFrom: 'Lacock Abbey',
+              leaveBy: '12:55 PM',
+              duration: '~2 mins drive / 5-min walk',
+              note: 'for 1:15 PM Sunday roast',
+            },
           },
           {
             id: 'd9_bakery',
@@ -1023,15 +1254,27 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Lacock Bakery, High Street, Lacock, Chippenham, United Kingdom',
             description:
               'Grab local pastries and savory tarts in Lacock, or stop at Millets Farm Shop on the northeast return route.',
+            driveFromPrev: {
+              leaveFrom: 'Sign of the Angel',
+              duration: 'Steps away in Lacock village',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Lacock',
+          leaveBy: '3:30 PM',
+          duration: '~1 hr 30 mins NE via M4/A361',
+          note: 'Leave by 3:30 PM to return in full daylight',
+          isTimeSensitive: true,
+        },
       },
       {
         dayNumber: 10,
         date: '2027-03-15',
         title: 'Roman Mosaics & Modern Barn Gastronomy',
+        leaveBaseBy: '9:00 AM',
         driveSummary:
-          'Minster Lovell → Chedworth: 30 mins W · Chedworth → Southrop: 20 mins S · Southrop → Minster Lovell: 20 mins E.',
+          'Base → Chedworth Roman Villa: ~50 mins W via A40 (leave by 9:00 AM). Chedworth → The Ox Barn via scenic Bibury pass: ~45 mins driving (leave by 11:45 AM, allowing ~15–20 mins for Bibury/Arlington Row). Southrop → Base: ~25–30 mins E via B4477 (+10 mins if stopping at Coleshill Organics).',
         stops: [
           {
             id: 'd10_chedworth',
@@ -1047,6 +1290,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1242 890256',
             website: 'https://nationaltrust.org.uk/chedworth',
             reservationId: 'res_chedworth',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '9:00 AM',
+              duration: '~50 mins W via A40',
+              note: 'for 10:00 AM entry',
+            },
           },
           {
             id: 'd10_ox_barn',
@@ -1061,6 +1310,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1367 850174',
             website: 'https://thyme.co.uk',
             reservationId: 'res_ox_barn',
+            driveFromPrev: {
+              leaveFrom: 'Chedworth',
+              leaveBy: '11:45 AM',
+              duration: '~45 mins S via scenic Bibury pass',
+              note: 'Allows ~15–20 mins for Bibury/Arlington Row + Baa Bar aperitif before 1:00 PM lunch',
+            },
           },
           {
             id: 'd10_coleshill',
@@ -1071,16 +1326,27 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Coleshill Organics, Clockhouse Walled Garden, Coleshill, Swindon, United Kingdom',
             description:
               'Fresh winter greens, root vegetables, baked goods, and local juices in a historic walled garden.',
+            driveFromPrev: {
+              leaveFrom: 'Southrop',
+              duration: '~10 mins S detour',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Southrop',
+          duration: '~25–30 mins E via B4477',
+          note: 'Plus ~10 mins detour if stopping at Coleshill Organics',
+        },
       },
       {
         dayNumber: 11,
         date: '2027-03-16',
         title: 'Local Sanctuary (Cheltenham Festival Day 1)',
+        leaveBaseBy: '11:00 AM (walk) / 12:35 PM (drive)',
         festivalWarning:
           'Cheltenham Festival Race Day 1: Stay completely local along the River Windrush to avoid A40 racecourse traffic.',
-        driveSummary: 'Total driving < 15 mins. Entirely avoids the A40 Cheltenham corridor.',
+        driveSummary:
+          'Base → The Swan Inn (Swinbrook): ~10 mins W via Minster Riding (or ~45–50 mins scenic Windrush riverside walk; leave at 11:00 AM to walk to Swinbrook Church first, or drive by 12:35 PM). Swinbrook → Base: ~10 mins drive.',
         stops: [
           {
             id: 'd11_minster_hall',
@@ -1092,6 +1358,10 @@ export function createInitialTripState(): TripState {
             description:
               'Gentle, peaceful morning walk directly from The Cottages to the atmospheric English Heritage ruins along the quiet River Windrush.',
             physicalNote: 'Flat river valley walking paths.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              duration: 'Gentle walk directly from The Cottages',
+            },
           },
           {
             id: 'd11_swinbrook_church',
@@ -1102,6 +1372,11 @@ export function createInitialTripState(): TripState {
             mapQuery: "St Mary's Church, Swinbrook, Burford, United Kingdom",
             description:
               'Continue along the Windrush Valley to view the historic church and the famous Mitford family memorials.',
+            driveFromPrev: {
+              leaveFrom: 'Minster Lovell',
+              leaveBy: '11:00 AM (if walking)',
+              duration: '~45–50 mins riverside walk / ~10 mins W by car',
+            },
           },
           {
             id: 'd11_swan_swinbrook',
@@ -1116,6 +1391,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1993 823339',
             website: 'https://theswanswinbrook.co.uk',
             reservationId: 'res_swan_swinbrook',
+            driveFromPrev: {
+              leaveFrom: 'Base / Church',
+              leaveBy: '12:35 PM (if driving)',
+              duration: '~10 mins W via Minster Riding',
+              note: 'Completely avoids A40 Cheltenham Festival Day 1 traffic',
+            },
           },
           {
             id: 'd11_waitrose',
@@ -1125,17 +1406,27 @@ export function createInitialTripState(): TripState {
             locationLabel: 'Woolgate Centre, Witney',
             mapQuery: 'Waitrose & Partners, Woolgate Shopping Centre, Witney, United Kingdom',
             description: 'Quick 5-minute stop for premium evening wines, cheeses, and easy cottage provisions.',
+            driveFromPrev: {
+              leaveFrom: 'Swinbrook',
+              duration: '~10 mins E (5 mins from base)',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Swinbrook',
+          duration: '~10 mins E to Base',
+          note: 'Entirely avoids A40 Cheltenham corridor',
+        },
       },
       {
         dayNumber: 12,
         date: '2027-03-17',
         title: 'Market Square Antiques & Village Pubs (Festival Day 2)',
+        leaveBaseBy: '10:00 AM',
         festivalWarning:
-          'Cheltenham Festival Day 2: Route north via the A361 eastern corridor — stay away from western Cheltenham roads.',
+          'Cheltenham Festival Day 2: Route north via the A361/B4450 eastern corridor — stay away from western Cheltenham roads.',
         driveSummary:
-          'Minster Lovell → Stow-on-the-Wold: 25 mins N via A361 (avoiding Cheltenham routes) · Broadwell → Minster Lovell: 25 mins S.',
+          'Base → Stow-on-the-Wold: ~35 mins N via A361/B4450 (leave by 10:00 AM). Stow → The Fox Inn (Broadwell): ~10 mins N (leave by 12:40 PM). Broadwell → Base: ~35 mins S via B4450/A361.',
         stops: [
           {
             id: 'd12_stow',
@@ -1147,6 +1438,12 @@ export function createInitialTripState(): TripState {
             description:
               "Browse the historic Market Square, inspect the famous yew-tree doorway at St. Edward's Church, and explore Tart Antiques.",
             physicalNote: 'Flat urban pavement and stone church interior.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '10:00 AM',
+              duration: '~35 mins N via A361/B4450',
+              note: 'Routes entirely north/east of Cheltenham Festival Day 2 traffic',
+            },
           },
           {
             id: 'd12_fox_broadwell',
@@ -1161,6 +1458,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1451 830385',
             website: 'https://thefoxinnbroadwell.co.uk',
             reservationId: 'res_fox_broadwell',
+            driveFromPrev: {
+              leaveFrom: 'Stow-on-the-Wold',
+              leaveBy: '12:40 PM',
+              duration: '~10 mins N',
+              note: 'for 1:00 PM lunch',
+            },
           },
           {
             id: 'd12_broadway_deli',
@@ -1171,17 +1474,27 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Broadway Deli, 29 High Street, Broadway, United Kingdom',
             description:
               'High-end epicurean goods, cheeses, and wines — or pop 10 mins SE to Daylesford Organic on the return.',
+            driveFromPrev: {
+              leaveFrom: 'Broadwell',
+              duration: '~15 mins N (or Daylesford ~10 mins SE)',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Broadwell',
+          duration: '~35 mins S via B4450/A361',
+          note: 'Clear of Cheltenham Festival traffic',
+        },
       },
       {
         dayNumber: 13,
         date: '2027-03-18',
         title: 'Rustic Elegance & Jacobean Treasures (Festival Day 3)',
+        leaveBaseBy: '11:15 AM',
         festivalWarning:
           'Cheltenham Festival Day 3: Anchored cleanly in Kingham & Chastleton well east of racecourse traffic.',
         driveSummary:
-          'Minster Lovell → Kingham: 25 mins N · Kingham → Chastleton: 10 mins N · Chastleton → Minster Lovell: 30 mins S.',
+          'Base → The Wild Rabbit (Kingham): ~25–30 mins N (leave by 11:15 AM for 12:00 PM seating). Wild Rabbit → Chastleton House: ~10 mins N (depart by 1:35 PM for 2:00 PM entry). Chastleton → Base: ~35 mins S via A361 (Daylesford on way back).',
         stops: [
           {
             id: 'd13_wild_rabbit',
@@ -1196,6 +1509,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 1608 658389',
             website: 'https://thewildrabbit.co.uk',
             reservationId: 'res_wild_rabbit',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '11:15 AM',
+              duration: '~25–30 mins N',
+              note: 'for 12:00 PM early lunch seating',
+            },
           },
           {
             id: 'd13_chastleton',
@@ -1212,6 +1531,13 @@ export function createInitialTripState(): TripState {
             phone: '+44 1608 674981',
             website: 'https://nationaltrust.org.uk/chastleton',
             reservationId: 'res_chastleton',
+            driveFromPrev: {
+              leaveFrom: 'The Wild Rabbit',
+              leaveBy: '1:35 PM',
+              duration: '~10 mins N',
+              note: 'Timed 2:00 PM entry (house closes at 5:00 PM)',
+              isTimeSensitive: true,
+            },
           },
           {
             id: 'd13_daylesford',
@@ -1221,17 +1547,27 @@ export function createInitialTripState(): TripState {
             locationLabel: 'Daylesford, near Kingham',
             mapQuery: 'Daylesford Organic Farm, Daylesford, Moreton-in-Marsh, United Kingdom',
             description: 'Quick 4-minute hop from The Wild Rabbit for final cheeses, wines, and fresh bakery treats.',
+            driveFromPrev: {
+              leaveFrom: 'Chastleton House',
+              duration: '~10 mins S on the return drive',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Chastleton / Daylesford',
+          duration: '~35 mins S via A361',
+          note: 'Avoids Cheltenham Festival Day 3 traffic',
+        },
       },
       {
         dayNumber: 14,
         date: '2027-03-19',
         title: 'Eastbound Farewell (Cheltenham Gold Cup Day)',
+        leaveBaseBy: '9:30 AM',
         festivalWarning:
-          'Cheltenham Gold Cup Day: Avoid ALL western Cotswold roads — route eastbound via A40/M40 toward Murcott & Oxford.',
+          'Cheltenham Gold Cup Day: Avoid ALL western Cotswold roads — route eastbound via A40/Oxford bypass toward Murcott.',
         driveSummary:
-          'Minster Lovell → Northleach: 20 mins W (early morning) · Northleach → Murcott: 40 mins E via A40/M40 (moving away from gridlock) · Murcott → Minster Lovell: 30 mins.',
+          'Base → St. Peter’s Church (Northleach): ~40 mins W via A40 (leave by 9:30 AM for 10:15 AM arrival ahead of race traffic). Northleach → The Nut Tree Inn (Murcott): ~1 hr 15 mins E via A40/Oxford bypass (leave by 11:00 AM for 12:30 PM Michelin lunch). Murcott → Base: ~40–45 mins W via A40.',
         stops: [
           {
             id: 'd14_northleach',
@@ -1243,6 +1579,12 @@ export function createInitialTripState(): TripState {
             description:
               'Explore the exquisite 15th-century monumental brasses and perpendicular architecture in the historic wool town before heading east.',
             physicalNote: 'Flat, dry church interior.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '9:30 AM',
+              duration: '~40 mins W via A40',
+              note: 'for 10:15 AM arrival well ahead of Gold Cup race traffic',
+            },
           },
           {
             id: 'd14_nut_tree',
@@ -1257,6 +1599,13 @@ export function createInitialTripState(): TripState {
             phone: '+44 1865 331253',
             website: 'https://nuttreeinn.co.uk',
             reservationId: 'res_nut_tree',
+            driveFromPrev: {
+              leaveFrom: 'Northleach',
+              leaveBy: '11:00 AM',
+              duration: '~1 hr 15 mins E via A40/Oxford bypass',
+              note: 'Leave by 11:00 AM for 12:30 PM Michelin lunch — moves away from Gold Cup gridlock',
+              isTimeSensitive: true,
+            },
           },
           {
             id: 'd14_woodstock_foods',
@@ -1267,13 +1616,22 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Woodstock, Oxfordshire, United Kingdom',
             description:
               'Easy stop on the drive back to Minster Lovell for final celebration wines, regional cheeses, and delicacies.',
+            driveFromPrev: {
+              leaveFrom: 'Murcott',
+              duration: '~25 mins W on way back to base',
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Murcott',
+          duration: '~40–45 mins W via A40',
+        },
       },
       {
         dayNumber: 15,
         date: '2027-03-20',
         title: 'London Day-Trip: Piccadilly, Henry V & Rules',
+        leaveBaseBy: '9:00 AM',
         driveSummary:
           '~35-min drive base → Oxford Parkway (OX2 8HA) · ~1 hr 10 min Chiltern Railways train to London Marylebone (9:46 AM out; 8:06 PM or 8:36 PM return) · ~35-min drive back to base (~10:20 PM).',
         stops: [
@@ -1287,6 +1645,12 @@ export function createInitialTripState(): TripState {
             mapQuery: 'Oxford Parkway Station, Water Eaton, Kidlington OX2 8HA, United Kingdom',
             description:
               '~35-minute drive from Old Swan & Minster Mill / Little Minster to Oxford Parkway. Pay for parking directly at the station machines to bypass parking apps.',
+            driveFromPrev: {
+              leaveFrom: 'Base',
+              leaveBy: '9:00 AM',
+              duration: '~35 mins E to Oxford Parkway (OX2 8HA)',
+              note: 'Allow time to pay at station parking machines before 9:46 AM train',
+            },
           },
           {
             id: 'd15_chiltern_out',
@@ -1300,6 +1664,13 @@ export function createInitialTripState(): TripState {
               'Direct Chiltern Railways service to Marylebone. Key morning departures: 9:16 AM, 9:46 AM, 10:16 AM. Book advance tickets online via Chiltern Railways or The Trainline, or buy Off-Peak tickets on arrival. First Class upgrades (£20) available onboard. On arrival at Marylebone (10:55 AM), take a black cab or Uber to Piccadilly (~15 mins).',
             website: 'https://www.chilternrailways.co.uk/',
             reservationId: 'res_chiltern_train',
+            driveFromPrev: {
+              leaveFrom: 'Oxford Parkway',
+              leaveBy: '9:46 AM train',
+              duration: '~1 hr 10 min direct to Marylebone (arr 10:55 AM)',
+              note: 'Other departures: 9:16 AM, 10:16 AM',
+              isTimeSensitive: true,
+            },
           },
           {
             id: 'd15_fortnum',
@@ -1314,6 +1685,10 @@ export function createInitialTripState(): TripState {
             hoursNote: 'Saturday 10:00 AM – 8:00 PM',
             phone: '+44 20 7734 8040',
             website: 'https://www.fortnumandmason.com/piccadilly',
+            driveFromPrev: {
+              leaveFrom: 'Marylebone Station',
+              duration: '~15-min black cab or Uber to Piccadilly',
+            },
           },
           {
             id: 'd15_the_george',
@@ -1328,6 +1703,11 @@ export function createInitialTripState(): TripState {
             physicalNote: 'Flat 10-minute walk or 3–5 min cab to The Old Vic.',
             hoursNote: 'Saturday 11:00 AM – 12:00 AM',
             phone: '+44 20 7407 2056',
+            driveFromPrev: {
+              leaveFrom: 'Fortnum & Mason',
+              leaveBy: '12:15 PM',
+              duration: '~15-min cab to Borough High St',
+            },
           },
           {
             id: 'd15_old_vic',
@@ -1342,6 +1722,13 @@ export function createInitialTripState(): TripState {
             phone: '+44 344 871 7628',
             website: 'https://www.oldvictheatre.com/stage/henry-v/',
             reservationId: 'res_old_vic',
+            driveFromPrev: {
+              leaveFrom: 'The George',
+              leaveBy: '1:35 PM',
+              duration: '3–5 min cab or 10-min flat walk',
+              note: 'Curtain up at 2:00 PM sharp',
+              isTimeSensitive: true,
+            },
           },
           {
             id: 'd15_rules',
@@ -1358,6 +1745,12 @@ export function createInitialTripState(): TripState {
             phone: '+44 20 7836 5314',
             website: 'https://rules.co.uk/',
             reservationId: 'res_rules',
+            driveFromPrev: {
+              leaveFrom: 'The Old Vic',
+              leaveBy: '5:05 PM',
+              duration: '~10-min cab across Waterloo Bridge',
+              note: 'Confirmed 5:30 PM dinner',
+            },
           },
           {
             id: 'd15_return_journey',
@@ -1370,8 +1763,20 @@ export function createInitialTripState(): TripState {
             description:
               'Cab (~15–20 mins) from Covent Garden to Marylebone Station. Catch the 8:06 PM or 8:36 PM Chiltern Railways train back to Oxford Parkway (~1 hr 10 mins), followed by a ~35-minute drive back to base in Minster Lovell.',
             website: 'https://www.chilternrailways.co.uk/',
+            driveFromPrev: {
+              leaveFrom: 'Rules',
+              leaveBy: '7:35 PM (8:06 train) / 8:05 PM (8:36)',
+              duration: '~15–20 min cab to Marylebone + 1 hr 10 min train',
+              note: 'Catch the 8:06 PM or 8:36 PM Chiltern Railways return',
+              isTimeSensitive: true,
+            },
           },
         ],
+        returnLeg: {
+          leaveFrom: 'Oxford Parkway',
+          duration: '~35 mins W to Base',
+          note: 'Arrive back in Minster Lovell ~10:20 PM',
+        },
       },
     ],
   };
